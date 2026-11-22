@@ -1,28 +1,21 @@
 namespace EasyChatz.Data;
 
 /// <summary>
-/// Represents the easy chatz database context base.
+/// Shared model for every provider. SQL Server and PostgreSQL keep the tables in the <c>chatz</c> schema.
+/// MySQL and SQLite prefix each table with <see cref="Constants.TablePrefix"/> instead.
 /// </summary>
 public abstract class EasyChatzDbContextBase(DbContextOptions options) : DbContext(options)
 {
-    /// <summary>
-    /// Gets the rooms.
-    /// </summary>
+    /// <summary>Rooms.</summary>
     public DbSet<ChatRoom> Rooms => Set<ChatRoom>();
 
-    /// <summary>
-    /// Gets the messages.
-    /// </summary>
+    /// <summary>Room messages and direct messages.</summary>
     public DbSet<ChatMessage> Messages => Set<ChatMessage>();
 
-    /// <summary>
-    /// Gets the notifications.
-    /// </summary>
+    /// <summary>Unread notices.</summary>
     public DbSet<MessageNotification> Notifications => Set<MessageNotification>();
 
-    /// <summary>
-    /// Gets the user blocks.
-    /// </summary>
+    /// <summary>Direct-message blocks.</summary>
     public DbSet<ChatUserBlock> UserBlocks => Set<ChatUserBlock>();
 
     /// <summary>Direct-message connection requests.</summary>

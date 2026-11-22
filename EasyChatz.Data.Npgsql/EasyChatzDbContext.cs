@@ -1,6 +1,4 @@
 namespace EasyChatz.Data.Npgsql;
 
-/// <summary>
-/// Represents the easy chatz database context.
-/// </summary>
+/// <summary>The PostgreSQL context. Tables live in the <c>chatz</c> schema.</summary>
 public class EasyChatzDbContext(DbContextOptions<EasyChatzDbContext> options) : EasyChatzDbContextBase(options);

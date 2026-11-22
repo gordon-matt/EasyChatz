@@ -10,10 +10,13 @@ public sealed class ChatCurrentUser(
     IChatUserDirectory directory) : IChatCurrentUser
 {
     /// <summary>
-    /// Gets the value.
+    /// The signed-in person. The id is the name-identifier claim.
+    /// They are an administrator when the directory says so, when they are in the Administrator role, or when the <c>ec-admin</c> claim is <c>true</c>.
+    /// They can create rooms when they are an administrator, when the directory allows it, when the <c>ec-rooms</c> claim is <c>true</c>, or when the directory has no such person.
+    /// A Blazor circuit is used when the HTTP request has no signed-in user.
     /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains the chat user.</returns>
+    /// <param name="cancellationToken">Cancels the directory lookup.</param>
+    /// <returns>The person, or <see langword="null"/> when nobody is signed in or the name identifier is missing.</returns>
     public async Task<ChatUser?> GetAsync(CancellationToken cancellationToken = default)
     {
         ClaimsPrincipal? principal = httpContextAccessor.HttpContext?.User;

@@ -3,9 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace EasyChatz;
 
-/// <summary>
-/// Provides extension methods for endpoint route builders.
-/// </summary>
+/// <summary>Maps the JSON API, the SignalR hub, and the component files.</summary>
 public static class EndpointRouteBuilderExtensions
 {
     extension(IEndpointRouteBuilder endpoints)
@@ -13,7 +11,11 @@ public static class EndpointRouteBuilderExtensions
         /// <summary>
         /// Maps the JSON API. Protect it with the host's own authorization, for example
         /// <c>MapEasyChatzApi().RequireAuthorization()</c>.
+        /// A write must send <c>X-EasyChatz: 1</c>. GET and HEAD are exempt.
+        /// Direct messages are not accepted here; the hub's send method is the path.
         /// </summary>
+        /// <param name="prefix">The route prefix. <see langword="null"/> uses <see cref="EasyChatzOptions.ApiPrefix"/>.</param>
+        /// <returns>The route group, so the host can add authorization.</returns>
         public RouteGroupBuilder MapEasyChatzApi(string? prefix = null)
         {
             endpoints.MapEasyChatzAssets();
@@ -97,6 +99,8 @@ public static class EndpointRouteBuilderExtensions
         }
 
         /// <summary>Maps the SignalR hub the browser joins for live messages and presence.</summary>
+        /// <param name="path">The hub path. <see langword="null"/> uses <see cref="EasyChatzOptions.HubPath"/>.</param>
+        /// <returns>The hub endpoint, so the host can add authorization.</returns>
         public HubEndpointConventionBuilder MapEasyChatzHub(string? path = null)
         {
             endpoints.MapEasyChatzAssets();
@@ -109,6 +113,7 @@ public static class EndpointRouteBuilderExtensions
         /// <see cref="MapEasyChatzApi"/> and <see cref="MapEasyChatzHub"/> already call this.
         /// A host that references the component library keeps the static web assets from that reference.
         /// </summary>
+        /// <returns>The same endpoint route builder.</returns>
         public IEndpointRouteBuilder MapEasyChatzAssets()
         {
             var components = EmbeddedContent.Resolve("EasyChatz.Components", typeof(EndpointRouteBuilderExtensions).Assembly);

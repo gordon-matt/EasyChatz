@@ -1,26 +1,21 @@
 namespace EasyChatz.Services;
 
 /// <summary>
-/// Represents the easy chatz options.
+/// Host settings, bound from the <c>EasyChatz</c> configuration section.
+/// Lengths are clamped to the column limits when they are used, so a larger value cannot be stored.
 /// </summary>
 public sealed class EasyChatzOptions
 {
-    /// <summary>
-    /// The section name constant.
-    /// </summary>
+    /// <summary>Configuration section these options bind from.</summary>
     public const string SectionName = "EasyChatz";
 
     /// <summary>Apply migrations when the host starts. Turn this off when a deployment pipeline owns the schema.</summary>
     public bool AutoMigrate { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets the API prefix.
-    /// </summary>
+    /// <summary>Route prefix of the JSON API, without a leading slash. The default is <c>api/easychatz</c>.</summary>
     public string ApiPrefix { get; set; } = Constants.DefaultApiPrefix;
 
-    /// <summary>
-    /// Gets or sets the hub path.
-    /// </summary>
+    /// <summary>Hub path, with or without a leading slash. The default is <c>/chathub</c>.</summary>
     public string HubPath { get; set; } = Constants.DefaultHubPath;
 
     /// <summary>
@@ -37,7 +32,8 @@ public sealed class EasyChatzOptions
     public bool RequireConnections { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the announcements room name.
+    /// Name of the seeded room. It is reserved: a host cannot create, rename, archive, or delete a room with this name.
+    /// Only an administrator can post in it. The default is Announcements.
     /// </summary>
     public string AnnouncementsRoomName { get; set; } = Constants.AnnouncementsRoomName;
 
@@ -47,23 +43,24 @@ public sealed class EasyChatzOptions
     public string SystemDisplayName { get; set; } = "EasyChatz";
 
     /// <summary>
-    /// Gets or sets the max message length.
+    /// Longest message the service will store, after markup is stripped.
+    /// Values outside 1 to <see cref="Constants.MaxLengths.Message"/> are clamped. The default is 2000.
     /// </summary>
     public int MaxMessageLength { get; set; } = Constants.MaxLengths.Message;
 
     /// <summary>
-    /// Gets or sets the max room name length.
+    /// Longest room name the service will store.
+    /// Values outside 1 to <see cref="Constants.MaxLengths.RoomName"/> are clamped. The default is 100.
     /// </summary>
     public int MaxRoomNameLength { get; set; } = Constants.MaxLengths.RoomName;
 
     /// <summary>
-    /// Gets or sets the default page size.
+    /// Page size when a caller omits one. When it is used, a value below 1 becomes 1 and a value above
+    /// <see cref="MaxPageSize"/> is cut. The default is 50.
     /// </summary>
     public int DefaultPageSize { get; set; } = 50;
 
-    /// <summary>
-    /// Gets or sets the max page size.
-    /// </summary>
+    /// <summary>Largest page a caller can ask for. A larger take is cut to this, and a value below 1 is treated as 1. The default is 200.</summary>
     public int MaxPageSize { get; set; } = 200;
 
     /// <summary>

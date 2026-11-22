@@ -15,21 +15,15 @@ public class ChatUserBlock : BaseEntity<int>
     /// <summary>The person who can no longer send direct messages to <see cref="BlockerUserId"/>.</summary>
     public string BlockedUserId { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the created at utc.
-    /// </summary>
+    /// <summary>When the block was created, in UTC.</summary>
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>
-/// Represents the chat user block map.
-/// </summary>
+/// <summary>Maps a block. One row per tenant, blocker, and blocked person.</summary>
 public class ChatUserBlockMap : IEntityTypeConfiguration<ChatUserBlock>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the block table and the unique pair.</summary>
+    /// <param name="builder">The builder for <see cref="ChatUserBlock"/>.</param>
     public void Configure(EntityTypeBuilder<ChatUserBlock> builder)
     {
         builder.ToTable(Constants.Tables.UserBlocks, Constants.Schema);

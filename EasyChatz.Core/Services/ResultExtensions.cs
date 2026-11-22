@@ -5,11 +5,9 @@ namespace EasyChatz.Services;
 /// </summary>
 public static class ResultExtensions
 {
-    /// <summary>
-    /// Determines whether this instance is success status.
-    /// </summary>
-    /// <param name="result">The result.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Whether the result is success, created, or no content.</summary>
+    /// <param name="result">The result to test.</param>
+    /// <returns><see langword="true"/> for those three statuses.</returns>
     public static bool IsSuccessStatus(this IResult result) =>
         result.Status is ResultStatus.Ok or ResultStatus.Created or ResultStatus.NoContent;
 
@@ -18,6 +16,10 @@ public static class ResultExtensions
     /// status, error messages and validation errors across. Throws on a success, since there
     /// would be no value to carry.
     /// </summary>
+    /// <typeparam name="TTo">The value type of the failure that is returned.</typeparam>
+    /// <param name="result">A failed result.</param>
+    /// <returns>The same failure, with no value.</returns>
+    /// <exception cref="InvalidOperationException">The result succeeded.</exception>
     public static Result<TTo> To<TTo>(this IResult result)
     {
         if (result.IsSuccessStatus())
@@ -43,10 +45,10 @@ public static class ResultExtensions
     }
 
     /// <summary>
-    /// Gets the display message.
+    /// The first error, or the first validation message, or a sentence for the status when neither is set.
     /// </summary>
-    /// <param name="result">The result.</param>
-    /// <returns>The display message.</returns>
+    /// <param name="result">The result to read.</param>
+    /// <returns>Text a page can show.</returns>
     public static string GetDisplayMessage(this IResult result)
     {
         string? first = result.Errors?.FirstOrDefault();

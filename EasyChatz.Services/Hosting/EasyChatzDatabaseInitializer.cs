@@ -2,7 +2,10 @@ using Microsoft.Extensions.Hosting;
 
 namespace EasyChatz.Services.Hosting;
 
-/// <summary>Applies EasyChatz migrations at startup and makes sure the Announcements room exists.</summary>
+/// <summary>
+/// Applies EasyChatz migrations at startup and seeds the single-tenant Announcements room.
+/// A missing database or a failed migration is logged, and the host still starts. Seeding is skipped after a failed migration.
+/// </summary>
 internal sealed class EasyChatzDatabaseInitializer(
     ILogger<EasyChatzDatabaseInitializer> logger,
     IOptions<EasyChatzOptions> options,

@@ -2,9 +2,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EasyChatz.Services;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers the chat services. A database registration is separate.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -13,7 +11,13 @@ public static class ServiceCollectionExtensions
         /// Registers EasyChatz services and Extenso repositories bound to <see cref="IEasyChatzDbContextFactory"/>.
         /// Add a database as well, for example <c>AddEasyChatzSqlite()</c>, and register
         /// <see cref="IChatUserDirectory"/> first so display names come from the host.
+        /// A directory, tenant, current user, or realtime publisher registered first is left in place.
+        /// Calling this again does not add a second copy of those services. Repositories are replaced.
+        /// No database registration logs a warning and the host still starts. A failed migration is logged and does not stop the host, and the Announcements room is not seeded.
+        /// Turning automatic migration off skips that step. The empty-tenant Announcements room is seeded when rooms are on.
         /// </summary>
+        /// <param name="configure">Optional changes applied after the configuration section is bound.</param>
+        /// <returns>The same service collection.</returns>
         public IServiceCollection AddEasyChatzServices(Action<EasyChatzOptions>? configure = null)
         {
             var optionsBuilder = services.AddOptions<EasyChatzOptions>().BindConfiguration(EasyChatzOptions.SectionName);

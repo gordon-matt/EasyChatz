@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Components.Web;
 namespace EasyChatz.Components;
 
 /// <summary>
-/// Represents the chat.
+/// The chat surface: rooms, direct messages, and the online list.
+/// Archived rooms stay in the list and can be hidden until someone asks to see them.
 /// </summary>
 public partial class Chat : ComponentBase, IAsyncDisposable
 {
@@ -78,39 +79,27 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the theme.
-    /// </summary>
+    /// <summary><c>light</c>, <c>dark</c>, <c>auto</c>, or <c>bootstrap</c>. Auto follows the page. The default is auto.</summary>
     [Parameter]
     public string Theme { get; set; } = Constants.Themes.Auto;
 
-    /// <summary>
-    /// Gets or sets the height.
-    /// </summary>
+    /// <summary>CSS height of the chat. The default is <c>640px</c>.</summary>
     [Parameter]
     public string Height { get; set; } = "640px";
 
-    /// <summary>
-    /// Gets or sets the class.
-    /// </summary>
+    /// <summary>Extra CSS classes on the root element.</summary>
     [Parameter]
     public string? Class { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is show people.
-    /// </summary>
+    /// <summary>Shows the online list. The default is <see langword="true"/>.</summary>
     [Parameter]
     public bool ShowPeople { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets the callback raised for the conversation changed event.
-    /// </summary>
+    /// <summary>Raised when the open room or direct message changes. The page also receives <c>ec-conversation</c>.</summary>
     [Parameter]
     public EventCallback<ChatConversationEvent> OnConversationChanged { get; set; }
 
-    /// <summary>
-    /// Gets or sets the callback raised for the message event.
-    /// </summary>
+    /// <summary>Raised when a message is sent or arrives. The page also receives <c>ec-message</c>.</summary>
     [Parameter]
     public EventCallback<ChatMessageDto> OnMessage { get; set; }
 
@@ -129,9 +118,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     [Parameter]
     public EventCallback<ChatPresenceDto> OnOpenUser { get; set; }
 
-    /// <summary>
-    /// Gets or sets the open user text.
-    /// </summary>
+    /// <summary>Label of the extra button beside Message. The default is Open.</summary>
     [Parameter]
     public string OpenUserText { get; set; } = "Open";
 
@@ -139,9 +126,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     [Parameter]
     public int? MaxLength { get; set; }
 
-    /// <summary>
-    /// Gets or sets the additional attributes.
-    /// </summary>
+    /// <summary>Unmatched attributes are written onto the root element.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -639,6 +624,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>A connection request changed. Reloads the list and, once accepted, the online people.</summary>
+    /// <param name="json">The connection change.</param>
     [JSInvokable]
     public async Task OnConnectionChanged(string json)
     {
@@ -854,11 +840,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Sends from the composer.
-    /// </summary>
-    /// <param name="text">The text.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Sends the composer text. The browser script calls this.</summary>
+    /// <param name="text">The text in the box. <see langword="null"/> sends the draft already held by the component.</param>
+    /// <returns>A task that completes once the send has been attempted.</returns>
     [JSInvokable]
     public async Task SendFromComposer(string? text)
     {
@@ -872,6 +856,8 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>Called by the composer while the user types <c>@name</c>. Only rooms offer suggestions.</summary>
+    /// <param name="term">The text after <c>@</c>.</param>
+    /// <returns>JSON for the suggestion list, or an empty array when no room is open.</returns>
     [JSInvokable]
     public async Task<string> SearchMentions(string? term)
     {
@@ -887,6 +873,8 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>Remembers who was picked from the list, so their <c>@name</c> is stored as a real mention on send.</summary>
+    /// <param name="userId">The person's id.</param>
+    /// <param name="displayName">The name that was shown in the list.</param>
     [JSInvokable]
     public void RegisterMention(string userId, string displayName)
     {
@@ -1080,11 +1068,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         RemoveRoom(deleted.Value.RoomId);
     }
 
-    /// <summary>
-    /// Handles the room message event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Adds a room message to the open thread, or marks that room unread.</summary>
+    /// <param name="json">The message.</param>
+    /// <returns>A task that completes once the thread has rendered.</returns>
     [JSInvokable]
     public async Task OnRoomMessage(string json)
     {
@@ -1121,11 +1107,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         await RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the private message event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Adds a direct message to the open conversation, or raises that person's unread count.</summary>
+    /// <param name="json">The message.</param>
+    /// <returns>A task that completes once the thread has rendered.</returns>
     [JSInvokable]
     public async Task OnPrivateMessage(string json)
     {
@@ -1168,11 +1152,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         await RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the message removed event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Drops the message from the open thread.</summary>
+    /// <param name="json">Which message was removed.</param>
+    /// <returns>A task that completes once the thread has rendered.</returns>
     [JSInvokable]
     public Task OnMessageRemoved(string json)
     {
@@ -1186,11 +1168,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Handles the message deleted event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Replaces the open message with the deleted note.</summary>
+    /// <param name="json">The message, with its text cleared.</param>
+    /// <returns>A task that completes once the thread has rendered.</returns>
     [JSInvokable]
     public Task OnMessageDeleted(string json)
     {
@@ -1204,11 +1184,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the room archived event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Updates the room. The open room rebinds its composer, so an archive locks it and a restore opens it.</summary>
+    /// <param name="json">The room.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnRoomArchived(string json)
     {
@@ -1227,11 +1205,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the user blocked event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Updates the open conversation when a block is added or removed.</summary>
+    /// <param name="json">Who blocked whom.</param>
+    /// <returns>A task that completes once the conversation has rendered.</returns>
     [JSInvokable]
     public async Task OnUserBlocked(string json)
     {
@@ -1266,11 +1242,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Handles the room added event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Adds the room to the list.</summary>
+    /// <param name="json">The room.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnRoomAdded(string json)
     {
@@ -1284,11 +1258,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Handles the room updated event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Renames the room, and rejoins it when it is the one open.</summary>
+    /// <param name="json">The old and new names.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public async Task OnRoomUpdated(string json)
     {
@@ -1307,11 +1279,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         await RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the room removed event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Removes the room. The open thread is cleared when it was that room.</summary>
+    /// <param name="json">The room that was deleted.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnRoomRemoved(string json)
     {
@@ -1325,19 +1295,15 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Handles the room deleted event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Removes the room. Older clients send this name for the same event.</summary>
+    /// <param name="json">The room that was deleted.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnRoomDeleted(string json) => OnRoomRemoved(json);
 
-    /// <summary>
-    /// Handles the online users event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Replaces the online list.</summary>
+    /// <param name="json">The people who are online.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnOnlineUsers(string json)
     {
@@ -1351,11 +1317,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return RenderAsync();
     }
 
-    /// <summary>
-    /// Handles the user joined event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Adds one person to the online list.</summary>
+    /// <param name="json">The person who connected.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnUserJoined(string json)
     {
@@ -1369,11 +1333,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Handles the user left event.
-    /// </summary>
-    /// <param name="json">The JSON.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Removes one person from the online list.</summary>
+    /// <param name="json">The person who disconnected.</param>
+    /// <returns>A task that completes once the list has rendered.</returns>
     [JSInvokable]
     public Task OnUserLeft(string json)
     {
@@ -1387,11 +1349,9 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Handles the hub error event.
-    /// </summary>
-    /// <param name="message">The message.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Shows the hub's error. A blank message becomes "Something went wrong."</summary>
+    /// <param name="message">The text to show.</param>
+    /// <returns>A task that completes once the error has rendered.</returns>
     [JSInvokable]
     public Task OnHubError(string message)
     {
@@ -1638,10 +1598,8 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
     }
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Disconnects the hub session and releases the browser module.</summary>
+    /// <returns>A task that completes once the session is released.</returns>
     public async ValueTask DisposeAsync()
     {
         disposed = true;

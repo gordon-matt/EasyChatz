@@ -6,12 +6,10 @@ namespace EasyChatz;
 /// </summary>
 public sealed class EasyChatzApiAddress
 {
-    /// <summary>
-    /// Initializes a new instance of the EasyChatzApiAddress class.
-    /// </summary>
-    /// <param name="apiBaseUrl">The API base URL.</param>
-    /// <param name="hubUrl">The hub URL.</param>
-    /// <param name="includeCredentials">The include credentials.</param>
+    /// <summary>Stores where the browser reaches the API and the hub.</summary>
+    /// <param name="apiBaseUrl">The API root. A trailing slash is added when it is missing.</param>
+    /// <param name="hubUrl">The hub address the browser connects to.</param>
+    /// <param name="includeCredentials">Whether JSON and hub calls send the browser's cookies. The default is <see langword="false"/>.</param>
     public EasyChatzApiAddress(string apiBaseUrl, string hubUrl, bool includeCredentials = false)
     {
         ApiBaseUrl = apiBaseUrl.EndsWith('/') ? apiBaseUrl : apiBaseUrl + "/";
@@ -19,25 +17,19 @@ public sealed class EasyChatzApiAddress
         IncludeCredentials = includeCredentials;
     }
 
-    /// <summary>
-    /// Gets the API base URL.
-    /// </summary>
+    /// <summary>The API root, always with a trailing slash.</summary>
     public string ApiBaseUrl { get; }
 
-    /// <summary>
-    /// Gets the hub URL.
-    /// </summary>
+    /// <summary>The hub address the browser connects to.</summary>
     public string HubUrl { get; }
 
     /// <summary>Send the browser's cookies on cross-origin calls. The API must allow credentials.</summary>
     public bool IncludeCredentials { get; }
 
-    /// <summary>
-    /// Gets the relative.
-    /// </summary>
-    /// <param name="apiPrefix">The API prefix.</param>
-    /// <param name="hubPath">The hub path.</param>
-    /// <returns>The relative.</returns>
+    /// <summary>An address for a server host. Cookies are included, because the page and the API share an origin.</summary>
+    /// <param name="apiPrefix">The API prefix, with or without slashes.</param>
+    /// <param name="hubPath">The hub path, with or without a leading slash.</param>
+    /// <returns>A relative API root and a root-absolute hub path.</returns>
     public static EasyChatzApiAddress Relative(string apiPrefix, string hubPath) =>
         new(apiPrefix.Trim('/') + "/", "/" + hubPath.Trim('/'), includeCredentials: true);
 }

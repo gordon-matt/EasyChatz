@@ -3,60 +3,45 @@ namespace EasyChatz;
 /// <summary>Paths relative to <see cref="Constants.DefaultApiPrefix"/>.</summary>
 public static class ApiRoutes
 {
-    /// <summary>
-    /// The me constant.
-    /// </summary>
+    /// <summary>The signed-in person.</summary>
     public const string Me = "me";
-    /// <summary>
-    /// The rooms constant.
-    /// </summary>
+
+    /// <summary>The room list, and the route that creates a room.</summary>
     public const string Rooms = "rooms";
-    /// <summary>
-    /// The room constant.
-    /// </summary>
+
+    /// <summary>One room. <c>roomId</c> is an integer.</summary>
     public const string Room = "rooms/{roomId:int}";
-    /// <summary>
-    /// The room messages constant.
-    /// </summary>
+
+    /// <summary>Messages in one room.</summary>
     public const string RoomMessages = "rooms/{roomId:int}/messages";
-    /// <summary>
-    /// The conversations constant.
-    /// </summary>
+
+    /// <summary>The signed-in person's direct conversations.</summary>
     public const string Conversations = "conversations";
-    /// <summary>
-    /// The conversation constant.
-    /// </summary>
+
+    /// <summary>One direct conversation. <c>userId</c> is the other person's id.</summary>
     public const string Conversation = "conversations/{userId}";
-    /// <summary>
-    /// The conversation messages constant.
-    /// </summary>
+
+    /// <summary>Messages in one direct conversation.</summary>
     public const string ConversationMessages = "conversations/{userId}/messages";
-    /// <summary>
-    /// The message constant.
-    /// </summary>
+
+    /// <summary>One message, used when the author deletes it.</summary>
     public const string Message = "messages/{messageId:int}";
-    /// <summary>
-    /// The mentions constant.
-    /// </summary>
+
+    /// <summary>People who can be mentioned in a room.</summary>
     public const string Mentions = "mentions";
-    /// <summary>
-    /// The features constant.
-    /// </summary>
+
+    /// <summary>Which optional actions the host has switched on.</summary>
     public const string Features = "features";
-    /// <summary>
-    /// The room archive constant.
-    /// </summary>
+
+    /// <summary>Archive or restore one room.</summary>
     public const string RoomArchive = "rooms/{roomId:int}/archive";
-    /// <summary>
-    /// The conversation block constant.
-    /// </summary>
+
+    /// <summary>Block or unblock one person.</summary>
     public const string ConversationBlock = "conversations/{userId}/block";
-    /// <summary>
-    /// The notifications constant.
-    /// </summary>
+
+    /// <summary>Unread direct messages, grouped by sender.</summary>
     public const string Notifications = "notifications";
-    /// <summary>
-    /// The notification read constant.
-    /// </summary>
+
+    /// <summary>Marks one sender's direct messages read. <c>fromUserId</c> is that sender.</summary>
     public const string NotificationRead = "notifications/{fromUserId}/read";
 }

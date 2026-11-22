@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace EasyChatz;
 
-/// <summary>
-/// Provides extension methods for component service collections.
-/// </summary>
+/// <summary>Points the chat components at an EasyChatz API.</summary>
 public static class ComponentServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -15,6 +13,11 @@ public static class ComponentServiceCollectionExtensions
         /// Points the chat UI at an EasyChatz API on another origin. Used by the WebAssembly custom element.
         /// Blazor Server and MVC should call <c>AddEasyChatz()</c> instead and use the services in-process.
         /// </summary>
+        /// <param name="apiBaseUrl">The API root. A trailing slash is added when it is missing.</param>
+        /// <param name="hubUrl">The hub address the browser connects to.</param>
+        /// <param name="includeCredentials">Whether calls send the browser's cookies. The API must allow credentials. The default is <see langword="false"/>.</param>
+        /// <param name="configureClient">Adds handlers, for example a bearer token. May be <see langword="null"/>.</param>
+        /// <returns>The same service collection.</returns>
         public IServiceCollection AddEasyChatzHttpClient(
             string apiBaseUrl,
             string hubUrl,

@@ -8,6 +8,7 @@ namespace EasyChatz;
 /// <summary>
 /// Presence and direct messages. Room messages are saved by <see cref="Services.IChatService"/> and
 /// broadcast from there; this hub is what the browser joins so it receives them.
+/// A connection with <c>?watch=1</c> joins the user's group only. It receives direct messages and unread changes, and it is left out of the online list.
 /// </summary>
 public sealed class ChatHub(IChatService chat, IChatUserDirectory directory, IChatTenant tenants, IOptions<EasyChatzOptions> options) : Hub
 {
@@ -15,10 +16,11 @@ public sealed class ChatHub(IChatService chat, IChatUserDirectory directory, ICh
     private static readonly Lock Gate = new();
 
     /// <summary>
-    /// Joins the value.
+    /// Joins <paramref name="roomName"/> and leaves the room this connection was in.
+    /// A blank name, or a connection that never signed in, does nothing.
     /// </summary>
     /// <param name="roomName">The room name.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <returns>A task that completes once the connection is in that room's group.</returns>
     public async Task Join(string roomName)
     {
         if (string.IsNullOrWhiteSpace(roomName))
@@ -47,11 +49,9 @@ public sealed class ChatHub(IChatService chat, IChatUserDirectory directory, ICh
         connection.Room = group;
     }
 
-    /// <summary>
-    /// Performs the leave operation.
-    /// </summary>
+    /// <summary>Leaves <paramref name="roomName"/>. A blank name does nothing.</summary>
     /// <param name="roomName">The room name.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <returns>A task that completes once the connection has left that room's group.</returns>
     public Task Leave(string roomName)
     {
         if (string.IsNullOrWhiteSpace(roomName))
@@ -109,11 +109,12 @@ public sealed class ChatHub(IChatService chat, IChatUserDirectory directory, ICh
     }
 
     /// <summary>
-    /// Sends the private.
+    /// Sends a direct message. The JSON API does not accept one.
+    /// A rejected message is pushed to the caller as an error and this returns <see langword="null"/>.
     /// </summary>
-    /// <param name="toUserId">The to user identifier.</param>
-    /// <param name="message">The message.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains the chat message.</returns>
+    /// <param name="toUserId">The recipient.</param>
+    /// <param name="message">The text. Markup is stripped, and mention tokens are flattened.</param>
+    /// <returns>The stored message, or <see langword="null"/> when it was rejected.</returns>
     public async Task<ChatMessageDto?> SendPrivate(string toUserId, string message)
     {
         var result = await chat.SendPrivateMessageAsync(toUserId, message);

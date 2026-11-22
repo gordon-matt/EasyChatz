@@ -2,28 +2,20 @@ using System.Diagnostics;
 
 namespace EasyChatz.Data.Entities;
 
-/// <summary>
-/// Represents the chat message.
-/// </summary>
+/// <summary>A room message or a direct message. A room id and a recipient id are never both set.</summary>
 [DebuggerDisplay("{FromUserId}: {Content}")]
 public class ChatMessage : BaseEntity<int>
 {
     /// <summary>Host tenant key. Empty for a single-tenant host.</summary>
     public string TenantId { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the content.
-    /// </summary>
+    /// <summary>The stored text. Markup is stripped before it is saved, and it is cleared when the author deletes the message.</summary>
     public string Content { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the timestamp.
-    /// </summary>
+    /// <summary>When the message was sent, in UTC.</summary>
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
 
-    /// <summary>
-    /// Gets or sets the from user identifier.
-    /// </summary>
+    /// <summary>The author.</summary>
     public string FromUserId { get; set; } = string.Empty;
 
     /// <summary>Set for room messages. Null for a direct message.</summary>
@@ -35,36 +27,24 @@ public class ChatMessage : BaseEntity<int>
     /// <summary>The text is cleared. The row stays so the thread can say who deleted it and when.</summary>
     public bool IsDeleted { get; set; }
 
-    /// <summary>
-    /// Gets or sets the deleted at utc.
-    /// </summary>
+    /// <summary>When the author deleted it, in UTC. Null until then.</summary>
     public DateTime? DeletedAtUtc { get; set; }
 
-    /// <summary>
-    /// Gets or sets the deleted by user identifier.
-    /// </summary>
+    /// <summary>The author, once they delete it.</summary>
     public string? DeletedByUserId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the to room.
-    /// </summary>
+    /// <summary>The room, when this is a room message.</summary>
     public virtual ChatRoom? ToRoom { get; set; }
 
-    /// <summary>
-    /// Gets or sets the notifications.
-    /// </summary>
+    /// <summary>Unread notices created for this message. Deleting the message deletes them.</summary>
     public virtual ICollection<MessageNotification> Notifications { get; set; } = [];
 }
 
-/// <summary>
-/// Represents the chat message map.
-/// </summary>
+/// <summary>Maps a message. Deleting the room deletes its messages.</summary>
 public class ChatMessageMap : IEntityTypeConfiguration<ChatMessage>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the message table, the cascade from its room, and the indexes used to page a thread.</summary>
+    /// <param name="builder">The builder for <see cref="ChatMessage"/>.</param>
     public void Configure(EntityTypeBuilder<ChatMessage> builder)
     {
         builder.ToTable(Constants.Tables.Messages, Constants.Schema);

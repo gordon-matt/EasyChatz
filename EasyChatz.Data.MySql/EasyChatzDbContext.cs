@@ -1,8 +1,6 @@
 namespace EasyChatz.Data.MySql;
 
-/// <summary>
-/// Represents the easy chatz database context.
-/// </summary>
+/// <summary>The MySQL context. Tables are prefixed with <c>EasyChatz_</c>.</summary>
 public class EasyChatzDbContext(DbContextOptions<EasyChatzDbContext> options) : EasyChatzDbContextBase(options)
 {
     /// <inheritdoc/>

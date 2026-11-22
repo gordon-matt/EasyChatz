@@ -28,15 +28,11 @@ public partial class ChatUnreadBadge : ComponentBase, IAsyncDisposable
     [Inject]
     private IJSRuntime Js { get; set; } = default!;
 
-    /// <summary>
-    /// Gets or sets the theme.
-    /// </summary>
+    /// <summary><c>light</c>, <c>dark</c>, <c>auto</c>, or <c>bootstrap</c>. Auto follows the page. The default is auto.</summary>
     [Parameter]
     public string Theme { get; set; } = Constants.Themes.Auto;
 
-    /// <summary>
-    /// Gets or sets the class.
-    /// </summary>
+    /// <summary>Extra CSS classes on the root element.</summary>
     [Parameter]
     public string? Class { get; set; }
 
@@ -46,9 +42,7 @@ public partial class ChatUnreadBadge : ComponentBase, IAsyncDisposable
     [Parameter]
     public bool TrackPresence { get; set; }
 
-    /// <summary>
-    /// Gets or sets the additional attributes.
-    /// </summary>
+    /// <summary>Unmatched attributes are written onto the root element.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -86,10 +80,8 @@ public partial class ChatUnreadBadge : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Handles the unread changed event.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Reloads the badge. Incoming connection requests are counted with unread messages.</summary>
+    /// <returns>A task that completes once the badge has rendered.</returns>
     [JSInvokable]
     public async Task OnUnreadChanged()
     {
@@ -100,10 +92,8 @@ public partial class ChatUnreadBadge : ComponentBase, IAsyncDisposable
         }
     }
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Disconnects the hub session and releases the browser module.</summary>
+    /// <returns>A task that completes once the session is released.</returns>
     public async ValueTask DisposeAsync()
     {
         disposed = true;

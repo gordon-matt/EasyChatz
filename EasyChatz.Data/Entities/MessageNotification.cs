@@ -1,52 +1,38 @@
 namespace EasyChatz.Data.Entities;
 
-/// <summary>One row per direct message, so a recipient can see what they have not opened yet.</summary>
+/// <summary>An unread notice for one recipient. Direct messages and room mentions both create one.</summary>
 public class MessageNotification : BaseEntity<int>
 {
     /// <summary>Host tenant key. Empty for a single-tenant host. Copied from the message so a badge query does not join.</summary>
     public string TenantId { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the chat message identifier.
-    /// </summary>
+    /// <summary>The message this notice points at. Deleting that message deletes the notice.</summary>
     public int ChatMessageId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the from user identifier.
-    /// </summary>
+    /// <summary>The author of the message.</summary>
     public string FromUserId { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the to user identifier.
-    /// </summary>
+    /// <summary>The recipient.</summary>
     public string ToUserId { get; set; } = string.Empty;
 
-    /// <summary>True once the recipient opens that conversation.</summary>
+    /// <summary>True once the recipient opens that conversation or that room.</summary>
     public bool IsRead { get; set; }
 
     /// <summary>Set when a host channel has taken this notice. Null while it is still waiting.</summary>
     public DateTime? DeliveredAtUtc { get; set; }
 
-    /// <summary>
-    /// Gets or sets the created at utc.
-    /// </summary>
+    /// <summary>When the notice was created, in UTC.</summary>
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
-    /// <summary>
-    /// Gets or sets the message.
-    /// </summary>
+    /// <summary>The message. Deleting it deletes this notice.</summary>
     public virtual ChatMessage Message { get; set; } = null!;
 }
 
-/// <summary>
-/// Represents the message notification map.
-/// </summary>
+/// <summary>Maps an unread notice. Deleting the message deletes the notice.</summary>
 public class MessageNotificationMap : IEntityTypeConfiguration<MessageNotification>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <summary>Maps the notice table, the cascade from its message, and the unread lookup.</summary>
+    /// <param name="builder">The builder for <see cref="MessageNotification"/>.</param>
     public void Configure(EntityTypeBuilder<MessageNotification> builder)
     {
         builder.ToTable(Constants.Tables.Notifications, Constants.Schema);

@@ -3,9 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace EasyChatz.Services;
 
-/// <summary>
-/// Represents the chat service.
-/// </summary>
+/// <inheritdoc cref="IChatService"/>
 public sealed partial class ChatService(
     ILogger<ChatService> logger,
     IOptions<EasyChatzOptions> options,
@@ -19,11 +17,7 @@ public sealed partial class ChatService(
     IChatRealtime realtime,
     IChatTenant tenants) : IChatService
 {
-    /// <summary>
-    /// Gets the current user.
-    /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat user.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatUser>> GetCurrentUserAsync(CancellationToken cancellationToken = default)
     {
         var actor = await currentUser.GetAsync(cancellationToken);
@@ -32,11 +26,7 @@ public sealed partial class ChatService(
             : Result<ChatUser>.Success(actor);
     }
 
-    /// <summary>
-    /// Gets the features.
-    /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat features.</returns>
+    /// <inheritdoc />
     public Task<Result<ChatFeaturesDto>> GetFeaturesAsync(CancellationToken cancellationToken = default)
     {
         var value = options.Value;
@@ -44,11 +34,7 @@ public sealed partial class ChatService(
             new ChatFeaturesDto(value.AllowRoomArchive, value.AllowUserBlocks, value.AllowMessageDelete, value.AllowRooms, value.RequireConnections)));
     }
 
-    /// <summary>
-    /// Gets the rooms.
-    /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat rooms.</returns>
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatRoomDto>>> GetRoomsAsync(CancellationToken cancellationToken = default)
     {
         if (!options.Value.AllowRooms)
@@ -71,12 +57,7 @@ public sealed partial class ChatService(
         return Result<IReadOnlyList<ChatRoomDto>>.Success(found.Select(r => ToRoom(r, names)).ToList());
     }
 
-    /// <summary>
-    /// Gets the room.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatRoomDto>> GetRoomAsync(int roomId, CancellationToken cancellationToken = default)
     {
         if (RoomsClosed<ChatRoomDto>() is { } closed)
@@ -94,12 +75,7 @@ public sealed partial class ChatService(
         return Result<ChatRoomDto>.Success(ToRoom(room, names));
     }
 
-    /// <summary>
-    /// Creates the room.
-    /// </summary>
-    /// <param name="name">The name.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatRoomDto>> CreateRoomAsync(string name, CancellationToken cancellationToken = default)
     {
         if (RoomsClosed<ChatRoomDto>() is { } closed)
@@ -139,13 +115,7 @@ public sealed partial class ChatService(
         return Result<ChatRoomDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Updates the room.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="name">The name.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room updated.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatRoomUpdatedDto>> UpdateRoomAsync(int roomId, string name, CancellationToken cancellationToken = default)
     {
         if (RoomsClosed<ChatRoomUpdatedDto>() is { } closed)
@@ -190,12 +160,7 @@ public sealed partial class ChatService(
         return Result<ChatRoomUpdatedDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Deletes the room.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room removed.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatRoomRemovedDto>> DeleteRoomAsync(int roomId, CancellationToken cancellationToken = default)
     {
         if (RoomsClosed<ChatRoomRemovedDto>() is { } closed)
@@ -233,32 +198,15 @@ public sealed partial class ChatService(
         return Result<ChatRoomRemovedDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Archives the room.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room.</returns>
+    /// <inheritdoc />
     public Task<Result<ChatRoomDto>> ArchiveRoomAsync(int roomId, CancellationToken cancellationToken = default) =>
         SetArchivedAsync(roomId, archived: true, cancellationToken);
 
-    /// <summary>
-    /// Unarchives the room.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat room.</returns>
+    /// <inheritdoc />
     public Task<Result<ChatRoomDto>> UnarchiveRoomAsync(int roomId, CancellationToken cancellationToken = default) =>
         SetArchivedAsync(roomId, archived: false, cancellationToken);
 
-    /// <summary>
-    /// Gets the room messages.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="take">The take.</param>
-    /// <param name="beforeId">The before identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat messages.</returns>
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatMessageDto>>> GetRoomMessagesAsync(
         int roomId, int? take = null, int? beforeId = null, CancellationToken cancellationToken = default)
     {
@@ -281,13 +229,7 @@ public sealed partial class ChatService(
         return Result<IReadOnlyList<ChatMessageDto>>.Success(await MapAsync(page, room.Name, cancellationToken));
     }
 
-    /// <summary>
-    /// Sends the room message.
-    /// </summary>
-    /// <param name="roomId">The room identifier.</param>
-    /// <param name="content">The content.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat message.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatMessageDto>> SendRoomMessageAsync(int roomId, string content, CancellationToken cancellationToken = default)
     {
         if (RoomsClosed<ChatMessageDto>() is { } closed)
@@ -352,11 +294,7 @@ public sealed partial class ChatService(
         return Result<ChatMessageDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Gets the conversations.
-    /// </summary>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat conversations.</returns>
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatConversationDto>>> GetConversationsAsync(CancellationToken cancellationToken = default)
     {
         var actor = await RequireAsync(cancellationToken);
@@ -402,12 +340,7 @@ public sealed partial class ChatService(
             blockState.ByThem.Contains(p.UserId))).ToList());
     }
 
-    /// <summary>
-    /// Gets the conversation.
-    /// </summary>
-    /// <param name="userId">The user identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat conversation.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatConversationDto>> GetConversationAsync(string userId, CancellationToken cancellationToken = default)
     {
         var actor = await RequireAsync(cancellationToken);
@@ -425,14 +358,7 @@ public sealed partial class ChatService(
         return Result<ChatConversationDto>.Success(await ConversationAsync(actor.Value.Id, person, cancellationToken));
     }
 
-    /// <summary>
-    /// Gets the private messages.
-    /// </summary>
-    /// <param name="otherUserId">The other user identifier.</param>
-    /// <param name="take">The take.</param>
-    /// <param name="beforeId">The before identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat messages.</returns>
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatMessageDto>>> GetPrivateMessagesAsync(
         string otherUserId, int? take = null, int? beforeId = null, CancellationToken cancellationToken = default)
     {
@@ -453,13 +379,7 @@ public sealed partial class ChatService(
         return Result<IReadOnlyList<ChatMessageDto>>.Success(await MapAsync(page, roomName: null, cancellationToken));
     }
 
-    /// <summary>
-    /// Sends the private message.
-    /// </summary>
-    /// <param name="toUserId">The to user identifier.</param>
-    /// <param name="content">The content.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat message.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatMessageDto>> SendPrivateMessageAsync(string toUserId, string content, CancellationToken cancellationToken = default)
     {
         var actor = await RequireAsync(cancellationToken);
@@ -521,30 +441,15 @@ public sealed partial class ChatService(
         return Result<ChatMessageDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Blocks the user.
-    /// </summary>
-    /// <param name="userId">The user identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat conversation.</returns>
+    /// <inheritdoc />
     public Task<Result<ChatConversationDto>> BlockUserAsync(string userId, CancellationToken cancellationToken = default) =>
         SetBlockedAsync(userId, blocked: true, cancellationToken);
 
-    /// <summary>
-    /// Unblocks the user.
-    /// </summary>
-    /// <param name="userId">The user identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat conversation.</returns>
+    /// <inheritdoc />
     public Task<Result<ChatConversationDto>> UnblockUserAsync(string userId, CancellationToken cancellationToken = default) =>
         SetBlockedAsync(userId, blocked: false, cancellationToken);
 
-    /// <summary>
-    /// Deletes the message.
-    /// </summary>
-    /// <param name="messageId">The message identifier.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat message.</returns>
+    /// <inheritdoc />
     public async Task<Result<ChatMessageDto>> DeleteMessageAsync(int messageId, CancellationToken cancellationToken = default)
     {
         if (!options.Value.AllowMessageDelete)
@@ -597,13 +502,7 @@ public sealed partial class ChatService(
         return Result<ChatMessageDto>.Success(dto);
     }
 
-    /// <summary>
-    /// Searches the mentions.
-    /// </summary>
-    /// <param name="term">The term.</param>
-    /// <param name="take">The take.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the operation.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result is the outcome for the chat mentions.</returns>
+    /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatMentionDto>>> SearchMentionsAsync(string? term, int take = 8, CancellationToken cancellationToken = default)
     {
         var actor = await RequireAsync(cancellationToken);
