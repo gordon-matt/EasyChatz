@@ -1,5 +1,3 @@
-using Microsoft.JSInterop;
-
 namespace EasyChatz.Components;
 
 /// <summary>

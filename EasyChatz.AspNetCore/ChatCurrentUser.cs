@@ -19,7 +19,7 @@ public sealed class ChatCurrentUser(
     /// <returns>The person, or <see langword="null"/> when nobody is signed in or the name identifier is missing.</returns>
     public async Task<ChatUser?> GetAsync(CancellationToken cancellationToken = default)
     {
-        ClaimsPrincipal? principal = httpContextAccessor.HttpContext?.User;
+        var principal = httpContextAccessor.HttpContext?.User;
         if (principal?.Identity?.IsAuthenticated != true)
         {
             principal = await FromCircuitAsync();

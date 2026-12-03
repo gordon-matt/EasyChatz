@@ -9,6 +9,12 @@
         <nav>
             <NavLink href="" Match="NavLinkMatch.All">Chat</NavLink>
         </nav>
+        <select class="demo-lang" aria-label="Language" onchange="location.href = '/culture/' + this.value + '?returnUrl=' + encodeURIComponent(location.pathname + location.search)">
+            @foreach (var culture in DemoCultures.All)
+            {
+                <option value="@culture" selected="@(culture == System.Globalization.CultureInfo.CurrentUICulture.Name)">@System.Globalization.CultureInfo.GetCultureInfo(culture).NativeName</option>
+            }
+        </select>
         <UserSwitcher />
     </header>
     <main class="demo-main">

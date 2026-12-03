@@ -1,6 +1,4 @@
 using System.Security.Claims;
-using EasyChatz.Services;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 
 namespace EasyChatz;
@@ -12,7 +10,7 @@ namespace EasyChatz;
 /// </summary>
 public sealed class ChatHub(IChatService chat, IChatUserDirectory directory, IChatTenant tenants, IOptions<EasyChatzOptions> options) : Hub
 {
-    private static readonly Dictionary<string, Connection> Connections = new();
+    private static readonly Dictionary<string, Connection> Connections = [];
     private static readonly Lock Gate = new();
 
     /// <summary>

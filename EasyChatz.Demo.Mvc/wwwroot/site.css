@@ -24,7 +24,8 @@ a { color: #2563eb; }
 }
 .demo-brand img { height: 40px; width: auto; display: block; }
 .demo-brand span, .demo-user { font-weight: 500; color: #687182; font-size: 13px; }
-.demo-users { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.demo-users { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.demo-lang { margin-left: auto; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid #d0d5dd; background: #fff; }
 .demo-users form { display: inline; }
 .demo-nav button {
     border: 1px solid #d0d5dd; background: #fff; border-radius: 999px;

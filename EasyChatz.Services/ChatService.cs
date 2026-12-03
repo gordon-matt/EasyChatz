@@ -22,7 +22,7 @@ public sealed partial class ChatService(
     {
         var actor = await currentUser.GetAsync(cancellationToken);
         return actor is null
-            ? Result<ChatUser>.Unauthorized("Please sign in to continue.")
+            ? Result<ChatUser>.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn))
             : Result<ChatUser>.Success(actor);
     }
 
@@ -68,7 +68,7 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<ChatRoomDto>.NotFound("Room not found.");
+            return Result<ChatRoomDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         var names = await NamesAsync([room.AdminUserId], cancellationToken);
@@ -91,7 +91,7 @@ public sealed partial class ChatService(
 
         if (!actor.Value.CanCreateRooms)
         {
-            return Result<ChatRoomDto>.Forbidden("You can't create rooms.");
+            return Result<ChatRoomDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.CantCreateRooms));
         }
 
         var validated = await ValidateRoomNameAsync(name, existingId: null, cancellationToken);
@@ -132,17 +132,17 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<ChatRoomUpdatedDto>.NotFound("Room not found.");
+            return Result<ChatRoomUpdatedDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         if (IsAnnouncements(room.Name))
         {
-            return Result<ChatRoomUpdatedDto>.Forbidden("Announcements can't be renamed.");
+            return Result<ChatRoomUpdatedDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.AnnouncementsRename));
         }
 
         if (!string.Equals(room.AdminUserId, actor.Value.Id, StringComparison.Ordinal))
         {
-            return Result<ChatRoomUpdatedDto>.Forbidden("Only the room owner can rename it.");
+            return Result<ChatRoomUpdatedDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.OnlyOwnerRename));
         }
 
         string previous = room.Name;
@@ -177,17 +177,17 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<ChatRoomRemovedDto>.NotFound("Room not found.");
+            return Result<ChatRoomRemovedDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         if (IsAnnouncements(room.Name))
         {
-            return Result<ChatRoomRemovedDto>.Forbidden("Announcements can't be deleted.");
+            return Result<ChatRoomRemovedDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.AnnouncementsDelete));
         }
 
         if (!actor.Value.IsAdministrator && !string.Equals(room.AdminUserId, actor.Value.Id, StringComparison.Ordinal))
         {
-            return Result<ChatRoomRemovedDto>.Forbidden("Only the room owner can delete it.");
+            return Result<ChatRoomRemovedDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.OnlyOwnerDelete));
         }
 
         var dto = new ChatRoomRemovedDto(room.Id, room.Name);
@@ -218,7 +218,7 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<IReadOnlyList<ChatMessageDto>>.NotFound("Room not found.");
+            return Result<IReadOnlyList<ChatMessageDto>>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         var page = await PageAsync(
@@ -246,17 +246,17 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<ChatMessageDto>.NotFound("Room not found.");
+            return Result<ChatMessageDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         if (IsAnnouncements(room.Name) && !actor.Value.IsAdministrator)
         {
-            return Result<ChatMessageDto>.Forbidden("Only an administrator can post in Announcements.");
+            return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.OnlyAdminPost));
         }
 
         if (options.Value.AllowRoomArchive && room.IsArchived)
         {
-            return Result<ChatMessageDto>.Forbidden("This room is archived.");
+            return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.RoomArchived));
         }
 
         var clean = await CleanMessageAsync(content, allowMentions: true, cancellationToken);
@@ -350,12 +350,9 @@ public sealed partial class ChatService(
         }
 
         var person = await directory.FindAsync(userId, cancellationToken);
-        if (person is null)
-        {
-            return Result<ChatConversationDto>.NotFound("That person could not be found.");
-        }
-
-        return Result<ChatConversationDto>.Success(await ConversationAsync(actor.Value.Id, person, cancellationToken));
+        return person is null
+            ? Result<ChatConversationDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.PersonMissing))
+            : Result<ChatConversationDto>.Success(await ConversationAsync(actor.Value.Id, person, cancellationToken));
     }
 
     /// <inheritdoc />
@@ -390,23 +387,23 @@ public sealed partial class ChatService(
 
         if (string.IsNullOrWhiteSpace(toUserId))
         {
-            return Result<ChatMessageDto>.Invalid(new ValidationError(nameof(toUserId), "Choose someone to message."));
+            return Result<ChatMessageDto>.Invalid(new ValidationError(nameof(toUserId), EasyChatzText.Get(EasyChatzStrings.Errors.ChooseSomeone)));
         }
 
         if (string.Equals(toUserId, actor.Value.Id, StringComparison.Ordinal))
         {
-            return Result<ChatMessageDto>.Invalid(new ValidationError(nameof(toUserId), "You can't message yourself."));
+            return Result<ChatMessageDto>.Invalid(new ValidationError(nameof(toUserId), EasyChatzText.Get(EasyChatzStrings.Errors.CantMessageSelf)));
         }
 
         var recipient = await directory.FindAsync(toUserId, cancellationToken);
         if (recipient is null)
         {
-            return Result<ChatMessageDto>.NotFound("That person could not be found.");
+            return Result<ChatMessageDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.PersonMissing));
         }
 
         if (options.Value.AllowUserBlocks && await IsBlockedAsync(recipient.Id, actor.Value.Id, cancellationToken))
         {
-            return Result<ChatMessageDto>.Forbidden("You can't message this person.");
+            return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.CantMessagePerson));
         }
 
         if (options.Value.RequireConnections)
@@ -414,7 +411,7 @@ public sealed partial class ChatService(
             var link = await FindConnectionAsync(actor.Value.Id, recipient.Id, cancellationToken);
             if (link is not { Status: ChatConnectionState.Accepted })
             {
-                return Result<ChatMessageDto>.Forbidden("They have not accepted a connection yet.");
+                return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.NotConnectedYet));
             }
         }
 
@@ -454,7 +451,7 @@ public sealed partial class ChatService(
     {
         if (!options.Value.AllowMessageDelete)
         {
-            return Result<ChatMessageDto>.Forbidden("Deleting messages is turned off.");
+            return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.DeletesOff));
         }
 
         var actor = await RequireAsync(cancellationToken);
@@ -466,12 +463,12 @@ public sealed partial class ChatService(
         var message = await FindMessageAsync(messageId, cancellationToken);
         if (message is null)
         {
-            return Result<ChatMessageDto>.NotFound("Message not found.");
+            return Result<ChatMessageDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.MessageMissing));
         }
 
         if (!string.Equals(message.FromUserId, actor.Value.Id, StringComparison.Ordinal))
         {
-            return Result<ChatMessageDto>.Forbidden("You can only delete your own messages.");
+            return Result<ChatMessageDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.OnlyOwnMessages));
         }
 
         if (!message.IsDeleted)
@@ -534,7 +531,7 @@ public sealed partial class ChatService(
 
         if (!options.Value.AllowRoomArchive)
         {
-            return Result<ChatRoomDto>.Forbidden("Archiving rooms is turned off.");
+            return Result<ChatRoomDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.ArchiveOff));
         }
 
         var actor = await RequireAsync(cancellationToken);
@@ -546,19 +543,19 @@ public sealed partial class ChatService(
         var room = await FindRoomAsync(roomId, cancellationToken);
         if (room is null)
         {
-            return Result<ChatRoomDto>.NotFound("Room not found.");
+            return Result<ChatRoomDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.RoomMissing));
         }
 
         if (IsAnnouncements(room.Name))
         {
-            return Result<ChatRoomDto>.Forbidden("Announcements can't be archived.");
+            return Result<ChatRoomDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.AnnouncementsArchive));
         }
 
         if (!actor.Value.IsAdministrator && !string.Equals(room.AdminUserId, actor.Value.Id, StringComparison.Ordinal))
         {
             return Result<ChatRoomDto>.Forbidden(archived
-                ? "Only the room owner or an administrator can archive it."
-                : "Only the room owner or an administrator can restore it.");
+                ? EasyChatzText.Get(EasyChatzStrings.Errors.OnlyOwnerArchive)
+                : EasyChatzText.Get(EasyChatzStrings.Errors.OnlyOwnerRestore));
         }
 
         if (room.IsArchived != archived)
@@ -584,7 +581,7 @@ public sealed partial class ChatService(
     {
         if (!options.Value.AllowUserBlocks)
         {
-            return Result<ChatConversationDto>.Forbidden("Blocking people is turned off.");
+            return Result<ChatConversationDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.BlocksOff));
         }
 
         var actor = await RequireAsync(cancellationToken);
@@ -595,18 +592,18 @@ public sealed partial class ChatService(
 
         if (string.IsNullOrWhiteSpace(userId))
         {
-            return Result<ChatConversationDto>.Invalid(new ValidationError(nameof(userId), "Choose someone to block."));
+            return Result<ChatConversationDto>.Invalid(new ValidationError(nameof(userId), EasyChatzText.Get(EasyChatzStrings.Errors.ChooseBlock)));
         }
 
         if (string.Equals(userId, actor.Value.Id, StringComparison.Ordinal))
         {
-            return Result<ChatConversationDto>.Invalid(new ValidationError(nameof(userId), "You can't block yourself."));
+            return Result<ChatConversationDto>.Invalid(new ValidationError(nameof(userId), EasyChatzText.Get(EasyChatzStrings.Errors.CantBlockSelf)));
         }
 
         var person = await directory.FindAsync(userId, cancellationToken);
         if (person is null)
         {
-            return Result<ChatConversationDto>.NotFound("That person could not be found.");
+            return Result<ChatConversationDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.PersonMissing));
         }
 
         string tenant = Tenant;
@@ -759,13 +756,13 @@ public sealed partial class ChatService(
     }
 
     private Result<T>? RoomsClosed<T>() =>
-        options.Value.AllowRooms ? null : Result<T>.Forbidden("Rooms are turned off.");
+        options.Value.AllowRooms ? null : Result<T>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.RoomsOff));
 
     private async Task<Result<ChatUser>> RequireAsync(CancellationToken cancellationToken)
     {
         var actor = await currentUser.GetAsync(cancellationToken);
         return actor is null
-            ? Result<ChatUser>.Unauthorized("Please sign in to continue.")
+            ? Result<ChatUser>.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn))
             : Result<ChatUser>.Success(actor);
     }
 
@@ -774,18 +771,18 @@ public sealed partial class ChatService(
         string trimmed = name?.Trim() ?? string.Empty;
         if (trimmed.Length == 0)
         {
-            return Result<string>.Invalid(new ValidationError(nameof(name), "Give the room a name."));
+            return Result<string>.Invalid(new ValidationError(nameof(name), EasyChatzText.Get(EasyChatzStrings.Errors.NeedRoomName)));
         }
 
         int max = Math.Clamp(options.Value.MaxRoomNameLength, 1, Constants.MaxLengths.RoomName);
         if (trimmed.Length > max)
         {
-            return Result<string>.Invalid(new ValidationError(nameof(name), $"Room names can be at most {max} characters."));
+            return Result<string>.Invalid(new ValidationError(nameof(name), EasyChatzText.Get(EasyChatzStrings.Errors.RoomNameTooLong, max)));
         }
 
         if (IsAnnouncements(trimmed))
         {
-            return Result<string>.Forbidden($"'{options.Value.AnnouncementsRoomName}' is reserved.");
+            return Result<string>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.NameReserved, options.Value.AnnouncementsRoomName));
         }
 
         string tenant = Tenant;
@@ -795,7 +792,7 @@ public sealed partial class ChatService(
             ContextOptions.ForCancellationToken(cancellationToken));
 
         return taken
-            ? Result<string>.Conflict($"There is already a room called '{trimmed}'.")
+            ? Result<string>.Conflict(EasyChatzText.Get(EasyChatzStrings.Errors.RoomNameTaken, trimmed))
             : Result<string>.Success(trimmed);
     }
 
@@ -809,7 +806,7 @@ public sealed partial class ChatService(
         string clean = string.IsNullOrWhiteSpace(content) ? string.Empty : StripHtmlRegex().Replace(content, string.Empty).Trim();
         if (clean.Length == 0)
         {
-            return Result<string>.Invalid(new ValidationError(nameof(content), "Message content is required."));
+            return Result<string>.Invalid(new ValidationError(nameof(content), EasyChatzText.Get(EasyChatzStrings.Errors.NeedMessage)));
         }
 
         var mentioned = allowMentions ? ChatMentions.UserIds(clean) : [];
@@ -824,12 +821,9 @@ public sealed partial class ChatService(
         }
 
         int max = Math.Clamp(options.Value.MaxMessageLength, 1, Constants.MaxLengths.Message);
-        if (clean.Length > max)
-        {
-            return Result<string>.Invalid(new ValidationError(nameof(content), $"Messages can be at most {max} characters."));
-        }
-
-        return Result<string>.Success(clean);
+        return clean.Length > max
+            ? Result<string>.Invalid(new ValidationError(nameof(content), EasyChatzText.Get(EasyChatzStrings.Errors.MessageTooLong, max)))
+            : Result<string>.Success(clean);
     }
 
     private bool IsAnnouncements(string name) =>
@@ -933,12 +927,9 @@ public sealed partial class ChatService(
     private async Task<Dictionary<string, int>> UnreadCountsAsync(CancellationToken cancellationToken)
     {
         var unread = await notifications.GetUnreadAsync(cancellationToken);
-        if (!unread.IsSuccess || unread.Value is null)
-        {
-            return new Dictionary<string, int>(StringComparer.Ordinal);
-        }
-
-        return unread.Value.ToDictionary(c => c.UserId, c => c.UnreadCount, StringComparer.Ordinal);
+        return !unread.IsSuccess || unread.Value is null
+            ? new Dictionary<string, int>(StringComparer.Ordinal)
+            : unread.Value.ToDictionary(c => c.UserId, c => c.UnreadCount, StringComparer.Ordinal);
     }
 
     [GeneratedRegex(@"<.*?>")]

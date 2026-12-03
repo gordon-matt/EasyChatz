@@ -1,4 +1,5 @@
 @using EasyChatz.Components.Http
+@inject IStringLocalizer L
 @implements IAsyncDisposable
 
 <div class="ec-root @Class" data-theme="@Theme" data-ec-root @ref="root" @attributes="AdditionalAttributes">
@@ -7,52 +8,52 @@
         {
             <div class="ec-gate">
                 <Icon Name="message" />
-                <h2>Sign in to chat</h2>
-                <p>@(error ?? "Choose an account and this conversation will open here.")</p>
+                <h2>@L[EasyChatzStrings.Chrome.SignInTitle]</h2>
+                <p>@(error ?? L[EasyChatzStrings.Chrome.SignInBody])</p>
             </div>
         }
         else
         {
             <aside class="ec-sidebar">
                 <div class="ec-sidebar-head">
-                    <strong>Chat</strong>
+                    <strong>@L[EasyChatzStrings.Common.Chat]</strong>
                     <span class="ec-spacer"></span>
                     @if (ShowPeople)
                     {
-                        <button type="button" class="ec-icon-button @(peopleOpen ? "ec-pressed" : null)" title="People online" aria-pressed="@peopleOpen" @onclick="() => peopleOpen = !peopleOpen">
+                        <button type="button" class="ec-icon-button @(peopleOpen ? "ec-pressed" : null)" title="@L[EasyChatzStrings.Chrome.PeopleOnline]" aria-pressed="@peopleOpen" @onclick="() => peopleOpen = !peopleOpen">
                             <Icon Name="users" />
                         </button>
                     }
                     @if (features.AllowRooms && features.AllowRoomArchive)
                     {
-                        <button type="button" class="ec-icon-button @(showArchived ? "ec-pressed" : null)" title="@(showArchived ? "Hide archived" : "Show archived")" aria-pressed="@showArchived" @onclick="() => showArchived = !showArchived">
+                        <button type="button" class="ec-icon-button @(showArchived ? "ec-pressed" : null)" title="@(showArchived ? L[EasyChatzStrings.Chrome.HideArchived] : L[EasyChatzStrings.Chrome.ShowArchived])" aria-pressed="@showArchived" @onclick="() => showArchived = !showArchived">
                             <Icon Name="archive" />
                         </button>
                     }
                     @if (!features.AllowRooms)
                     {
-                        <button type="button" class="ec-icon-button" title="New message" @onclick="OpenComposeAsync">
+                        <button type="button" class="ec-icon-button" title="@L[EasyChatzStrings.Chrome.NewMessage]" @onclick="OpenComposeAsync">
                             <Icon Name="plus" />
                         </button>
                     }
                     @if (features.AllowRooms && me.CanCreateRooms)
                     {
-                        <button type="button" class="ec-icon-button" title="New room" @onclick="OpenNewRoom">
+                        <button type="button" class="ec-icon-button" title="@L[EasyChatzStrings.Chrome.NewRoom]" @onclick="OpenNewRoom">
                             <Icon Name="plus" />
                         </button>
                     }
                 </div>
                 <label class="ec-search">
-                    <input type="search" placeholder="Filter" aria-label="Filter conversations" @bind="filter" @bind:event="oninput" />
+                    <input type="search" placeholder="@L[EasyChatzStrings.Common.Filter]" aria-label="@L[EasyChatzStrings.Common.FilterConversations]" @bind="filter" @bind:event="oninput" />
                 </label>
 
                 <div class="ec-nav">
                     @if (features.AllowRooms)
                     {
-                        <p class="ec-nav-label">Rooms</p>
+                        <p class="ec-nav-label">@L[EasyChatzStrings.Common.Rooms]</p>
                         @if (!VisibleRooms.Any())
                         {
-                            <p class="ec-empty">@(rooms.Count == 0 ? "No rooms yet." : "No rooms to show.")</p>
+                            <p class="ec-empty">@(rooms.Count == 0 ? L[EasyChatzStrings.Chrome.NoRoomsYet] : L[EasyChatzStrings.Chrome.NoRoomsMatch])</p>
                         }
                         @foreach (var room in VisibleRooms)
                         {
@@ -68,11 +69,11 @@
                                 </span>
                                 @if (features.AllowRoomArchive && room.IsArchived)
                                 {
-                                    <span class="ec-nav-mark" title="Archived"><Icon Name="archive" /></span>
+                                    <span class="ec-nav-mark" title="@L[EasyChatzStrings.Chrome.Archived]"><Icon Name="archive" /></span>
                                 }
                                 @if (unread > 0 && !active)
                                 {
-                                    <span class="ec-badge @(roomMentioned.Contains(room.Id) ? "ec-badge-mention" : null)" title="@(roomMentioned.Contains(room.Id) ? "You were mentioned" : null)">@(roomMentioned.Contains(room.Id) ? $"@{unread}" : unread.ToString())</span>
+                                    <span class="ec-badge @(roomMentioned.Contains(room.Id) ? "ec-badge-mention" : null)" title="@(roomMentioned.Contains(room.Id) ? (string?)L[EasyChatzStrings.Chrome.Mentioned] : null)">@(roomMentioned.Contains(room.Id) ? $"@{unread}" : unread.ToString())</span>
                                 }
                             </button>
                         }
@@ -80,23 +81,23 @@
 
                     @if (IncomingRequests.Any())
                     {
-                        <p class="ec-nav-label">Requests</p>
+                        <p class="ec-nav-label">@L[EasyChatzStrings.Chrome.Requests]</p>
                         @foreach (var request in IncomingRequests)
                         {
                             <button type="button" class="ec-nav-item @(activeConversation?.UserId == request.UserId ? "ec-active" : null)" @onclick="() => OpenConversationAsync(request)">
                                 <span class="ec-avatar">@Initials(request.DisplayName)</span>
                                 <span class="ec-nav-copy">
                                     <span class="ec-nav-title">@request.DisplayName</span>
-                                    <span class="ec-nav-meta">Wants to connect</span>
+                                    <span class="ec-nav-meta">@L[EasyChatzStrings.Chrome.WantsToConnect]</span>
                                 </span>
                             </button>
                         }
                     }
 
-                    <p class="ec-nav-label">@(features.AllowRooms ? "Direct messages" : "Messages")</p>
+                    <p class="ec-nav-label">@(features.AllowRooms ? L[EasyChatzStrings.Chrome.DirectMessages] : L[EasyChatzStrings.Common.Messages])</p>
                     @if (!VisibleConversations.Any())
                     {
-                        <p class="ec-empty">@(features.AllowRooms ? "No direct messages yet." : "No messages yet.")</p>
+                        <p class="ec-empty">@(features.AllowRooms ? L[EasyChatzStrings.Chrome.NoDirectYet] : L[EasyChatzStrings.Chrome.NoMessagesYet])</p>
                     }
                     @foreach (var conversation in VisibleConversations)
                     {
@@ -105,18 +106,18 @@
                         <button type="button" class="ec-nav-item @(active ? "ec-active" : null)" @onclick="() => OpenConversationAsync(conversation)">
                             <span class="ec-avatar">
                                 @Initials(conversation.DisplayName)
-                                <i class="ec-presence @(onlineNow ? null : "ec-presence-offline")" title="@(onlineNow ? "Online" : "Offline")"></i>
+                                <i class="ec-presence @(onlineNow ? null : "ec-presence-offline")" title="@(onlineNow ? L[EasyChatzStrings.Common.Online] : L[EasyChatzStrings.Common.Offline])"></i>
                             </span>
                             <span class="ec-nav-copy">
                                 <span class="ec-nav-title">@conversation.DisplayName</span>
                             </span>
                             @if (conversation.Connection == ChatConnectionStatus.PendingOutgoing)
                             {
-                                <span class="ec-nav-mark" title="Waiting for them to accept">…</span>
+                                <span class="ec-nav-mark" title="@L[EasyChatzStrings.Chrome.WaitingAccept]">…</span>
                             }
                             @if (features.AllowUserBlocks && (conversation.BlockedByMe || conversation.HasBlockedMe))
                             {
-                                <span class="ec-nav-mark" title="@(conversation.BlockedByMe ? "Blocked" : "Can't message")"><Icon Name="ban" /></span>
+                                <span class="ec-nav-mark" title="@(conversation.BlockedByMe ? L[EasyChatzStrings.Chrome.Blocked] : L[EasyChatzStrings.Chrome.CantMessage])"><Icon Name="ban" /></span>
                             }
                             @if (conversation.UnreadCount > 0 && !active)
                             {
@@ -132,8 +133,8 @@
                 {
                     <div class="ec-gate">
                         <Icon Name="message" />
-                        <h2>Pick a conversation</h2>
-                        <p>@(features.AllowRooms ? "Rooms are open to everyone. Direct messages stay between the two of you." : "Direct messages stay between the two of you.")</p>
+                        <h2>@L[EasyChatzStrings.Chrome.PickConversation]</h2>
+                        <p>@(features.AllowRooms ? L[EasyChatzStrings.Chrome.PickWithRooms] : L[EasyChatzStrings.Chrome.PickDirectOnly])</p>
                     </div>
                 }
                 else
@@ -151,28 +152,28 @@
                         </span>
                         <div class="ec-thread-title">
                             <strong>@(activeRoom?.Name ?? activeConversation!.DisplayName)</strong>
-                            <span>@(activeRoom is not null ? RoomSubtitle(activeRoom) : "Direct message")</span>
+                            <span>@(activeRoom is not null ? RoomSubtitle(activeRoom) : L[EasyChatzStrings.Chrome.DirectMessage])</span>
                         </div>
                         <span class="ec-spacer"></span>
                         @if (CanArchiveRoom)
                         {
-                            <button type="button" class="ec-icon-button" title="@(activeRoom!.IsArchived ? "Restore room" : "Archive room")" aria-pressed="@activeRoom.IsArchived" @onclick="BeginArchiveAsync">
+                            <button type="button" class="ec-icon-button" title="@(activeRoom!.IsArchived ? L[EasyChatzStrings.Chrome.RestoreRoom] : L[EasyChatzStrings.Chrome.ArchiveRoom])" aria-pressed="@activeRoom.IsArchived" @onclick="BeginArchiveAsync">
                                 <Icon Name="archive" />
                             </button>
                         }
                         @if (CanBlock)
                         {
-                            <button type="button" class="ec-icon-button" title="@(activeConversation!.BlockedByMe ? "Unblock" : "Block")" aria-pressed="@activeConversation.BlockedByMe" @onclick="ToggleBlockAsync">
+                            <button type="button" class="ec-icon-button" title="@(activeConversation!.BlockedByMe ? L[EasyChatzStrings.Common.Unblock] : L[EasyChatzStrings.Common.Block])" aria-pressed="@activeConversation.BlockedByMe" @onclick="ToggleBlockAsync">
                                 <Icon Name="ban" />
                             </button>
                         }
                         @if (CanRename)
                         {
-                            <button type="button" class="ec-icon-button" title="Rename room" @onclick="OpenRename"><Icon Name="pencil" /></button>
+                            <button type="button" class="ec-icon-button" title="@L[EasyChatzStrings.Chrome.RenameRoom]" @onclick="OpenRename"><Icon Name="pencil" /></button>
                         }
                         @if (CanDeleteRoom)
                         {
-                            <button type="button" class="ec-icon-button" title="Delete room" @onclick="() => confirmDelete = true"><Icon Name="trash" /></button>
+                            <button type="button" class="ec-icon-button" title="@L[EasyChatzStrings.Chrome.DeleteRoom]" @onclick="() => confirmDelete = true"><Icon Name="trash" /></button>
                         }
                     </header>
 
@@ -184,7 +185,7 @@
                     <div class="ec-messages" @ref="scroller" @onscroll="OnScrollAsync">
                         @if (loadingOlder)
                         {
-                            <div class="ec-older">Loading earlier messages…</div>
+                            <div class="ec-older">@L[EasyChatzStrings.Chrome.LoadingEarlier]</div>
                         }
                         @{ DateTime? previousDay = null; }
                         @foreach (var message in messages)
@@ -218,7 +219,7 @@
                                     <time datetime="@message.Timestamp.ToString("o")">@local.ToString("t")</time>
                                     @if (CanDeleteMessage(message))
                                     {
-                                        <button type="button" class="ec-icon-button ec-delete" title="Delete message" @onclick="() => DeleteMessageAsync(message.Id)">
+                                        <button type="button" class="ec-icon-button ec-delete" title="@L[EasyChatzStrings.Chrome.DeleteMessage]" @onclick="() => DeleteMessageAsync(message.Id)">
                                             <Icon Name="trash" />
                                         </button>
                                     }
@@ -229,23 +230,23 @@
 
                     @if (features.AllowUserBlocks && activeConversation is { BlockedByMe: true, HasBlockedMe: false })
                     {
-                        <p class="ec-hint ec-block-note">You blocked @activeConversation.DisplayName. They can't message you.</p>
+                        <p class="ec-hint ec-block-note">@L[EasyChatzStrings.Chrome.BlockedNote, activeConversation.DisplayName]</p>
                     }
                     @if (features.RequireConnections && activeConversation is { Connection: ChatConnectionStatus.PendingIncoming })
                     {
                         <div class="ec-hint">
-                            <p>@activeConversation.DisplayName wants to connect.</p>
+                            <p>@L[EasyChatzStrings.Chrome.WantsNamed, activeConversation.DisplayName]</p>
                             @if (!string.IsNullOrWhiteSpace(activeConversation.Introduction))
                             {
                                 <p>@activeConversation.Introduction</p>
                             }
-                            <button type="button" class="ec-send" @onclick="() => AcceptRequestAsync(activeConversation.UserId)">Accept</button>
-                            <button type="button" class="ec-text-button" @onclick="() => DeclineRequestAsync(activeConversation.UserId)">Decline</button>
+                            <button type="button" class="ec-send" @onclick="() => AcceptRequestAsync(activeConversation.UserId)">@L[EasyChatzStrings.Common.Accept]</button>
+                            <button type="button" class="ec-text-button" @onclick="() => DeclineRequestAsync(activeConversation.UserId)">@L[EasyChatzStrings.Common.Decline]</button>
                         </div>
                     }
                     else if (features.RequireConnections && activeConversation is { Connection: ChatConnectionStatus.PendingOutgoing })
                     {
-                        <p class="ec-hint">Waiting for @activeConversation.DisplayName to accept.</p>
+                        <p class="ec-hint">@L[EasyChatzStrings.Chrome.WaitingNamed, activeConversation.DisplayName]</p>
                     }
                     else
                     {
@@ -256,9 +257,9 @@
                         }
                         else
                         {
-                            <textarea @ref="composer" rows="1" maxlength="@MaxMessageLength" placeholder="@(SendingRequest ? "Write a request" : "Write a message")" aria-label="Message"
+                            <textarea @ref="composer" rows="1" maxlength="@MaxMessageLength" placeholder="@(SendingRequest ? L[EasyChatzStrings.Chrome.WriteRequest] : L[EasyChatzStrings.Chrome.WriteMessage])" aria-label="@L[EasyChatzStrings.Chrome.MessageLabel]"
                                       value="@draft" @oninput="OnDraft" @onkeydown="OnComposerKeyDown"></textarea>
-                            <button type="submit" class="ec-send" disabled="@(!CanSend)" title="Send">
+                            <button type="submit" class="ec-send" disabled="@(!CanSend)" title="@L[EasyChatzStrings.Common.Send]">
                                 <Icon Name="send" />
                             </button>
                         }
@@ -271,13 +272,13 @@
             {
                 <aside class="ec-people">
                     <div class="ec-sidebar-head">
-                        <strong>Online</strong>
+                        <strong>@L[EasyChatzStrings.Chrome.OnlineNow]</strong>
                         <span class="ec-spacer"></span>
-                        <button type="button" class="ec-icon-button" title="Close" @onclick="() => peopleOpen = false"><Icon Name="x" /></button>
+                        <button type="button" class="ec-icon-button" title="@L[EasyChatzStrings.Common.Close]" @onclick="() => peopleOpen = false"><Icon Name="x" /></button>
                     </div>
                     @if (!OtherPeople.Any())
                     {
-                        <p class="ec-empty">Nobody else is here right now.</p>
+                        <p class="ec-empty">@L[EasyChatzStrings.Chrome.NobodyHere]</p>
                     }
                     @foreach (var person in OtherPeople)
                     {
@@ -286,9 +287,9 @@
                             <span class="ec-nav-title">@person.DisplayName</span>
                             @if (OnOpenUser.HasDelegate)
                             {
-                                <button type="button" class="ec-text-button" @onclick="() => OnOpenUser.InvokeAsync(person)">@OpenUserText</button>
+                                <button type="button" class="ec-text-button" @onclick="() => OnOpenUser.InvokeAsync(person)">@OpenUserLabel</button>
                             }
-                            <button type="button" class="ec-text-button" @onclick="() => MessagePersonAsync(person)">Message</button>
+                            <button type="button" class="ec-text-button" @onclick="() => MessagePersonAsync(person)">@L[EasyChatzStrings.Common.Message]</button>
                         </div>
                     }
                 </aside>
@@ -299,12 +300,12 @@
         {
             <div class="ec-modal" @onclick="CloseCompose">
                 <div class="ec-dialog" @onclick:stopPropagation="true">
-                    <h3>New message</h3>
-                    <input value="@personQuery" @oninput="OnPersonQueryAsync" placeholder="Name" aria-label="Name" />
+                    <h3>@L[EasyChatzStrings.Chrome.NewMessage]</h3>
+                    <input value="@personQuery" @oninput="OnPersonQueryAsync" placeholder="@L[EasyChatzStrings.Common.Name]" aria-label="@L[EasyChatzStrings.Common.Name]" />
                     <div class="ec-nav">
                         @if (people.Count == 0)
                         {
-                            <p class="ec-empty">No members to show.</p>
+                            <p class="ec-empty">@L[EasyChatzStrings.Chrome.NoMembers]</p>
                         }
                         @foreach (var person in people)
                         {
@@ -315,7 +316,7 @@
                         }
                     </div>
                     <div class="ec-dialog-actions">
-                        <button type="button" class="ec-text-button" @onclick="CloseCompose">Cancel</button>
+                        <button type="button" class="ec-text-button" @onclick="CloseCompose">@L[EasyChatzStrings.Common.Cancel]</button>
                     </div>
                 </div>
             </div>
@@ -325,11 +326,11 @@
         {
             <div class="ec-modal" @onclick="() => newRoomOpen = false">
                 <form class="ec-dialog" @onclick:stopPropagation="true" @onsubmit="CreateRoomAsync" @onsubmit:preventDefault>
-                    <h3>New room</h3>
-                    <input @bind="newRoomName" @bind:event="oninput" maxlength="@Constants.MaxLengths.RoomName" placeholder="Room name" aria-label="Room name" />
+                    <h3>@L[EasyChatzStrings.Chrome.NewRoom]</h3>
+                    <input @bind="newRoomName" @bind:event="oninput" maxlength="@Constants.MaxLengths.RoomName" placeholder="@L[EasyChatzStrings.Chrome.RoomName]" aria-label="@L[EasyChatzStrings.Chrome.RoomName]" />
                     <div class="ec-dialog-actions">
-                        <button type="button" class="ec-text-button" @onclick="() => newRoomOpen = false">Cancel</button>
-                        <button type="submit" class="ec-send" disabled="@string.IsNullOrWhiteSpace(newRoomName)">Create</button>
+                        <button type="button" class="ec-text-button" @onclick="() => newRoomOpen = false">@L[EasyChatzStrings.Common.Cancel]</button>
+                        <button type="submit" class="ec-send" disabled="@string.IsNullOrWhiteSpace(newRoomName)">@L[EasyChatzStrings.Common.Create]</button>
                     </div>
                 </form>
             </div>
@@ -339,11 +340,11 @@
         {
             <div class="ec-modal" @onclick="() => renameOpen = false">
                 <form class="ec-dialog" @onclick:stopPropagation="true" @onsubmit="RenameRoomAsync" @onsubmit:preventDefault>
-                    <h3>Rename room</h3>
-                    <input @bind="renameName" @bind:event="oninput" maxlength="@Constants.MaxLengths.RoomName" aria-label="Room name" />
+                    <h3>@L[EasyChatzStrings.Chrome.RenameRoom]</h3>
+                    <input @bind="renameName" @bind:event="oninput" maxlength="@Constants.MaxLengths.RoomName" aria-label="@L[EasyChatzStrings.Chrome.RoomName]" />
                     <div class="ec-dialog-actions">
-                        <button type="button" class="ec-text-button" @onclick="() => renameOpen = false">Cancel</button>
-                        <button type="submit" class="ec-send">Save</button>
+                        <button type="button" class="ec-text-button" @onclick="() => renameOpen = false">@L[EasyChatzStrings.Common.Cancel]</button>
+                        <button type="submit" class="ec-send">@L[EasyChatzStrings.Common.Save]</button>
                     </div>
                 </form>
             </div>
@@ -353,11 +354,11 @@
         {
             <div class="ec-modal" @onclick="() => confirmArchive = false">
                 <form class="ec-dialog" @onclick:stopPropagation="true" @onsubmit="ArchiveRoomAsync" @onsubmit:preventDefault>
-                    <h3>Are you sure you want to archive this room?</h3>
-                    <p>@activeRoom.Name will be hidden, and nobody will be able to post.</p>
+                    <h3>@L[EasyChatzStrings.Chrome.ArchiveTitle]</h3>
+                    <p>@L[EasyChatzStrings.Chrome.ArchiveBody, activeRoom.Name]</p>
                     <div class="ec-dialog-actions">
-                        <button type="button" class="ec-text-button" @onclick="() => confirmArchive = false">Cancel</button>
-                        <button type="submit" class="ec-send">Archive</button>
+                        <button type="button" class="ec-text-button" @onclick="() => confirmArchive = false">@L[EasyChatzStrings.Common.Cancel]</button>
+                        <button type="submit" class="ec-send">@L[EasyChatzStrings.Common.Archive]</button>
                     </div>
                 </form>
             </div>
@@ -367,11 +368,11 @@
         {
             <div class="ec-modal" @onclick="() => confirmDelete = false">
                 <form class="ec-dialog" @onclick:stopPropagation="true" @onsubmit="DeleteRoomAsync" @onsubmit:preventDefault>
-                    <h3>Delete @activeRoom.Name?</h3>
-                    <p>Messages in this room are removed for everyone.</p>
+                    <h3>@L[EasyChatzStrings.Chrome.DeleteTitle, activeRoom.Name]</h3>
+                    <p>@L[EasyChatzStrings.Chrome.DeleteBody]</p>
                     <div class="ec-dialog-actions">
-                        <button type="button" class="ec-text-button" @onclick="() => confirmDelete = false">Cancel</button>
-                        <button type="submit" class="ec-danger">Delete</button>
+                        <button type="button" class="ec-text-button" @onclick="() => confirmDelete = false">@L[EasyChatzStrings.Common.Cancel]</button>
+                        <button type="submit" class="ec-danger">@L[EasyChatzStrings.Common.Delete]</button>
                     </div>
                 </form>
             </div>

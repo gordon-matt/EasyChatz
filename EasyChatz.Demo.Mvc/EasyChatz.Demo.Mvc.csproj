@@ -11,6 +11,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\EasyChatz.Demo.Blazor\DemoAuth.cs" Link="DemoAuth.cs" />
+		<Compile Include="..\EasyChatz.Demo.Blazor\DemoCultures.cs" Link="DemoCultures.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

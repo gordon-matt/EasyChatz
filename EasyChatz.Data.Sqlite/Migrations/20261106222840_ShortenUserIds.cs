@@ -2,21 +2,20 @@
 
 #nullable disable
 
-namespace EasyChatz.Data.Sqlite.Migrations
+namespace EasyChatz.Data.Sqlite.Migrations;
+
+/// <inheritdoc />
+public partial class ShortenUserIds : Migration
 {
     /// <inheritdoc />
-    public partial class ShortenUserIds : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
 
-        }
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
 
-        }
     }
 }

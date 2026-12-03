@@ -60,7 +60,7 @@ public class TablePrefixUpgradeTests
             ["EasyChatz_Connections", "EasyChatz_Messages", "EasyChatz_Notifications", "EasyChatz_Rooms", "EasyChatz_UserBlocks"],
             tables);
 
-        var violations = await context.Database
+        long violations = await context.Database
             .SqlQueryRaw<long>("SELECT COUNT(*) AS \"Value\" FROM pragma_foreign_key_check")
             .SingleAsync(Token);
         Assert.Equal(0, violations);

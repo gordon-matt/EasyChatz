@@ -15,7 +15,8 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
     /// <summary>Older pages fetched while scrolling up, and the cap for one viewport top-up.</summary>
     private const int OlderPageSize = 30;
-    private const string ConnectingMessage = "Still connecting…";
+
+    private string ConnectingMessage => L[EasyChatzStrings.Chrome.Connecting];
 
     private readonly string sessionId = Guid.NewGuid().ToString("N");
     private readonly List<ChatRoomDto> rooms = [];
@@ -49,12 +50,12 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     private bool confirmDelete;
     private bool confirmArchive;
     private bool loadingOlder;
-    private bool busy;
     private bool scrollPending;
     private bool hasMore;
 
     /// <summary>The latest page did not fill the window, so the next render should top it up.</summary>
     private bool fillPending;
+
     private int fillRounds;
     private int threadVersion;
     private int? restoreFromHeight;
@@ -118,9 +119,14 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     [Parameter]
     public EventCallback<ChatPresenceDto> OnOpenUser { get; set; }
 
-    /// <summary>Label of the extra button beside Message. The default is Open.</summary>
+    /// <summary>Label of the extra button beside Message. The default is Open, which is translated. Any other value is shown as written.</summary>
     [Parameter]
     public string OpenUserText { get; set; } = "Open";
+
+    private string OpenUserLabel =>
+        string.Equals(OpenUserText, "Open", StringComparison.Ordinal)
+            ? L[EasyChatzStrings.Common.Open]
+            : OpenUserText;
 
     /// <summary>Caps the composer. The server still enforces <c>EasyChatz:MaxMessageLength</c>.</summary>
     [Parameter]
@@ -145,7 +151,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         && activeRoom is null
         && activeConversation is { Connection: ChatConnectionStatus.None or ChatConnectionStatus.Declined };
 
-    private bool CanSend => !busy && !string.IsNullOrWhiteSpace(draft) && !ReadOnlyThread && !AwaitingConnection;
+    private bool CanSend { get => !field && !string.IsNullOrWhiteSpace(draft) && !ReadOnlyThread && !AwaitingConnection; set; }
 
     private bool ReadOnlyThread =>
         (features.AllowRoomArchive && activeRoom is { IsArchived: true })
@@ -154,10 +160,10 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
     private string ReadOnlyHint =>
         features.AllowRoomArchive && activeRoom is { IsArchived: true }
-            ? "This room is archived. Nobody can post."
+            ? L[EasyChatzStrings.Chrome.ArchivedReadOnly]
             : features.AllowUserBlocks && activeConversation is { HasBlockedMe: true }
-                ? "You can't message this person."
-                : $"Only an administrator can post in {activeRoom?.Name}.";
+                ? L[EasyChatzStrings.Chrome.CantMessagePerson]
+                : L[EasyChatzStrings.Chrome.OnlyAdminPosts, activeRoom?.Name ?? string.Empty];
 
     private bool CanRename => activeRoom is not null && me is not null && !IsAnnouncements(activeRoom)
         && string.Equals(activeRoom.AdminUserId, me.Id, StringComparison.Ordinal);
@@ -181,7 +187,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
     {
         get
         {
-            IEnumerable<ChatRoomDto> source = features.AllowRoomArchive && !showArchived
+            var source = features.AllowRoomArchive && !showArchived
                 ? rooms.Where(r => !r.IsArchived)
                 : rooms;
             if (string.IsNullOrWhiteSpace(filter))
@@ -199,7 +205,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         get
         {
             // Someone who blocked you stays out of the list, so their presence is not on screen.
-            IEnumerable<ChatConversationDto> source = features.AllowUserBlocks
+            var source = features.AllowUserBlocks
                 ? conversations.Where(c => !c.HasBlockedMe)
                 : conversations;
             if (features.RequireConnections)
@@ -684,7 +690,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
             }
         }
 
-        Result<IReadOnlyList<ChatMessageDto>> result = activeRoom is not null
+        var result = activeRoom is not null
             ? await ChatService.GetRoomMessagesAsync(activeRoom.Id, take, beforeId)
             : activeConversation is not null
                 ? await ChatService.GetPrivateMessagesAsync(activeConversation.UserId, take, beforeId)
@@ -747,13 +753,13 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
         // Mentions picked from the list become stored tokens. Only rooms support them.
         string text = activeRoom is not null ? ChatMentions.Encode(draft, pickedMentions) : draft;
-        busy = true;
+        CanSend = true;
         error = null;
 
         if (activeRoom is not null)
         {
             var sent = await ChatService.SendRoomMessageAsync(activeRoom.Id, text);
-            busy = false;
+            CanSend = false;
             if (!sent.IsSuccess || sent.Value is null)
             {
                 error = sent.GetDisplayMessage();
@@ -782,15 +788,15 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
         if (activeConversation is null)
         {
-            busy = false;
-            error = "Choose a conversation first.";
+            CanSend = false;
+            error = L[EasyChatzStrings.Chrome.ChooseFirst];
             return;
         }
 
         if (SendingRequest)
         {
             var requested = await ChatService.RequestConnectionAsync(activeConversation.UserId, text);
-            busy = false;
+            CanSend = false;
             if (!requested.IsSuccess || requested.Value is null)
             {
                 error = requested.GetDisplayMessage();
@@ -805,7 +811,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
         if (module is null || !connected)
         {
-            busy = false;
+            CanSend = false;
             error = ConnectingMessage;
             return;
         }
@@ -818,7 +824,7 @@ public partial class Chat : ComponentBase, IAsyncDisposable
             var sent = Read(payload, EasyChatzJsonContext.Default.ChatMessageDto);
             if (sent is null)
             {
-                error ??= "The message could not be sent.";
+                error ??= L[EasyChatzStrings.Chrome.SendFailed];
                 return;
             }
 
@@ -831,12 +837,12 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         {
             if (!disposed)
             {
-                error = "The message could not be sent.";
+                error = L[EasyChatzStrings.Chrome.SendFailed];
             }
         }
         finally
         {
-            busy = false;
+            CanSend = false;
         }
     }
 
@@ -1349,13 +1355,13 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return Task.CompletedTask;
     }
 
-    /// <summary>Shows the hub's error. A blank message becomes "Something went wrong."</summary>
+    /// <summary>Shows the hub's error. A blank message becomes the localized fallback.</summary>
     /// <param name="message">The text to show.</param>
     /// <returns>A task that completes once the error has rendered.</returns>
     [JSInvokable]
     public Task OnHubError(string message)
     {
-        error = string.IsNullOrWhiteSpace(message) ? "Something went wrong." : message;
+        error = string.IsNullOrWhiteSpace(message) ? L[EasyChatzStrings.Chrome.SomethingWrong] : message;
         return RenderAsync();
     }
 
@@ -1496,21 +1502,20 @@ public partial class Chat : ComponentBase, IAsyncDisposable
         return fromMe || toMe;
     }
 
-    private static string DeletedLabel(ChatMessageDto message)
+    private string DeletedLabel(ChatMessageDto message)
     {
-        string user = string.IsNullOrWhiteSpace(message.DeletedByDisplayName) ? "someone" : message.DeletedByDisplayName;
-        if (message.DeletedAtUtc is not DateTime deletedAt)
-        {
-            return $"Message deleted by {user}";
-        }
-
-        return $"Message deleted by {user} at {deletedAt.ToLocalTime():g}";
+        string user = string.IsNullOrWhiteSpace(message.DeletedByDisplayName)
+            ? L[EasyChatzStrings.Common.Someone]
+            : message.DeletedByDisplayName;
+        return message.DeletedAtUtc is not DateTime deletedAt
+            ? (string)L[EasyChatzStrings.Chrome.DeletedBy, user]
+            : (string)L[EasyChatzStrings.Chrome.DeletedByAt, user, deletedAt.ToLocalTime().ToString("g")];
     }
 
     private string RoomSubtitle(ChatRoomDto room) =>
         features.AllowRoomArchive && room.IsArchived
-            ? $"Archived · Started by {room.AdminDisplayName}"
-            : $"Started by {room.AdminDisplayName}";
+            ? L[EasyChatzStrings.Chrome.ArchivedStarted, room.AdminDisplayName]
+            : L[EasyChatzStrings.Chrome.StartedBy, room.AdminDisplayName];
 
     private void ReplaceConversation(ChatConversationDto conversation)
     {
@@ -1584,18 +1589,12 @@ public partial class Chat : ComponentBase, IAsyncDisposable
 
     private static string Initials(string name)
     {
-        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (parts.Length == 0)
-        {
-            return "?";
-        }
-
-        if (parts.Length == 1)
-        {
-            return char.ToUpperInvariant(parts[0][0]).ToString();
-        }
-
-        return string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
+        string[] parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return parts.Length == 0
+            ? "?"
+            : parts.Length == 1
+            ? char.ToUpperInvariant(parts[0][0]).ToString()
+            : string.Concat(char.ToUpperInvariant(parts[0][0]), char.ToUpperInvariant(parts[^1][0]));
     }
 
     /// <summary>Disconnects the hub session and releases the browser module.</summary>

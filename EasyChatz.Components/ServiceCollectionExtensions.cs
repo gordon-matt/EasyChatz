@@ -24,6 +24,7 @@ public static class ComponentServiceCollectionExtensions
             bool includeCredentials = false,
             Action<IHttpClientBuilder>? configureClient = null)
         {
+            services.AddLocalize(isLibrary: true);
             string api = apiBaseUrl.TrimEnd('/') + "/";
             var builder = services.AddHttpClient<EasyChatzApiClient>(client => client.BaseAddress = new Uri(api, UriKind.Absolute));
             configureClient?.Invoke(builder);

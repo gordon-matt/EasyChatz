@@ -1,6 +1,5 @@
 using Ardalis.Result;
 using EasyChatz.Models;
-using EasyChatz.Services;
 
 namespace EasyChatz.Tests;
 
@@ -321,6 +320,7 @@ public sealed class ChatServiceTests
         var connected = await database.Chat.SearchPeopleAsync(string.Empty, cancellationToken: cancellationToken);
         Assert.Contains(connected.Value!, person => person.UserId == "blair");
     }
+
     [Fact]
     public async Task Room_mentions_are_rewritten_with_the_real_name_and_unknown_people_become_plain_text()
     {

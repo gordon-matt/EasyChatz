@@ -1,6 +1,6 @@
 using EasyChatz;
-using EasyChatz.CustomElements;
 using EasyChatz.Components;
+using EasyChatz.CustomElements;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 

@@ -28,10 +28,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRequestLocalization(DemoCultures.Options());
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
+app.MapDemoCulture();
 app.MapDemoAuth();
 app.MapStaticAssets();
 app.MapControllers();

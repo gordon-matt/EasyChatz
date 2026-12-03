@@ -14,6 +14,7 @@ Features in this version:
 - Live delivery, presence, and room changes over SignalR
 - Cursor paging of messages, HTML stripped from anything that is sent
 - Light, dark, auto, and Bootstrap-friendly themes, and a layout that adapts to its container's width
+- Language packs for the chat screen and the service messages. A host that calls `AddLocalize()` can override keys that start with `EasyChatz/`
 
 EasyChatz does not authenticate anyone. The host already has accounts. Register `IChatUserDirectory` so display names, the administrator flag, and room-creation permission come from those accounts. Register `IChatTenant` only when the host is multi-tenant. A single-tenant site, such as Kinnect, leaves it unset and every conversation stays in one partition.
 

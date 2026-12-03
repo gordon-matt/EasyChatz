@@ -130,20 +130,11 @@ public static class EndpointRouteBuilderExtensions
     /// Writes must carry <c>X-EasyChatz: 1</c>. A cross-site form post cannot set that header, so a
     /// stolen cookie is not enough to send a message.
     /// </summary>
-    private static async ValueTask<object?> RequireClientHeader(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
-    {
-        if (HttpMethods.IsGet(context.HttpContext.Request.Method) || HttpMethods.IsHead(context.HttpContext.Request.Method))
-        {
-            return await next(context);
-        }
-
-        if (context.HttpContext.Request.Headers[Constants.RequestHeaderName] != Constants.RequestHeaderValue)
-        {
-            return Results.Problem(
+    private static async ValueTask<object?> RequireClientHeader(EndpointFilterInvocationContext context, EndpointFilterDelegate next) => HttpMethods.IsGet(context.HttpContext.Request.Method) || HttpMethods.IsHead(context.HttpContext.Request.Method)
+            ? await next(context)
+            : context.HttpContext.Request.Headers[Constants.RequestHeaderName] != Constants.RequestHeaderValue
+            ? Results.Problem(
                 detail: $"Send the {Constants.RequestHeaderName} header with value '{Constants.RequestHeaderValue}'.",
-                statusCode: StatusCodes.Status400BadRequest);
-        }
-
-        return await next(context);
-    }
+                statusCode: StatusCodes.Status400BadRequest)
+            : await next(context);
 }

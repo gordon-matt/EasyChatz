@@ -34,7 +34,7 @@ public sealed partial class ChatService
     {
         if (!options.Value.RequireConnections)
         {
-            return Result<ChatConversationDto>.Forbidden("Connection requests are turned off.");
+            return Result<ChatConversationDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.ConnectionsOff));
         }
 
         var actor = await RequireAsync(cancellationToken);
@@ -118,12 +118,9 @@ public sealed partial class ChatService
         }
 
         var actor = await RequireAsync(cancellationToken);
-        if (!actor.IsSuccess)
-        {
-            return actor.To<IReadOnlyList<string>>();
-        }
-
-        return Result<IReadOnlyList<string>>.Success(await AcceptedIdsAsync(actor.Value.Id, cancellationToken));
+        return !actor.IsSuccess
+            ? actor.To<IReadOnlyList<string>>()
+            : Result<IReadOnlyList<string>>.Success(await AcceptedIdsAsync(actor.Value.Id, cancellationToken));
     }
 
     /// <inheritdoc />
@@ -185,7 +182,7 @@ public sealed partial class ChatService
     {
         if (!options.Value.RequireConnections)
         {
-            return Result<ChatConversationDto>.Forbidden("Connection requests are turned off.");
+            return Result<ChatConversationDto>.Forbidden(EasyChatzText.Get(EasyChatzStrings.Errors.ConnectionsOff));
         }
 
         var actor = await RequireAsync(cancellationToken);
@@ -203,7 +200,7 @@ public sealed partial class ChatService
         var row = await FindConnectionAsync(actor.Value.Id, other.Value.Id, cancellationToken);
         if (row is null || row.Status != ChatConnectionState.Pending || row.RecipientUserId != actor.Value.Id)
         {
-            return Result<ChatConversationDto>.NotFound("There is no request from that person.");
+            return Result<ChatConversationDto>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.NoRequest));
         }
 
         row.Status = accept ? ChatConnectionState.Accepted : ChatConnectionState.Declined;
@@ -239,17 +236,17 @@ public sealed partial class ChatService
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
-            return Result<ChatUser>.Invalid(new ValidationError(nameof(userId), "Choose someone to message."));
+            return Result<ChatUser>.Invalid(new ValidationError(nameof(userId), EasyChatzText.Get(EasyChatzStrings.Errors.ChooseSomeone)));
         }
 
         if (string.Equals(userId, actorId, StringComparison.Ordinal))
         {
-            return Result<ChatUser>.Invalid(new ValidationError(nameof(userId), "You can't message yourself."));
+            return Result<ChatUser>.Invalid(new ValidationError(nameof(userId), EasyChatzText.Get(EasyChatzStrings.Errors.CantMessageSelf)));
         }
 
         var person = await directory.FindAsync(userId, cancellationToken);
         return person is null
-            ? Result<ChatUser>.NotFound("That person could not be found.")
+            ? Result<ChatUser>.NotFound(EasyChatzText.Get(EasyChatzStrings.Errors.PersonMissing))
             : Result<ChatUser>.Success(person);
     }
 
@@ -316,20 +313,14 @@ public sealed partial class ChatService
             .ToList();
     }
 
-    private static ChatConnectionStatus StatusFor(string viewerId, ChatConnection? row)
-    {
-        if (row is null)
-        {
-            return ChatConnectionStatus.None;
-        }
-
-        return row.Status switch
-        {
-            ChatConnectionState.Accepted => ChatConnectionStatus.Accepted,
-            ChatConnectionState.Declined => ChatConnectionStatus.Declined,
-            _ => row.RequesterUserId == viewerId ? ChatConnectionStatus.PendingOutgoing : ChatConnectionStatus.PendingIncoming,
-        };
-    }
+    private static ChatConnectionStatus StatusFor(string viewerId, ChatConnection? row) => row is null
+            ? ChatConnectionStatus.None
+            : row.Status switch
+            {
+                ChatConnectionState.Accepted => ChatConnectionStatus.Accepted,
+                ChatConnectionState.Declined => ChatConnectionStatus.Declined,
+                _ => row.RequesterUserId == viewerId ? ChatConnectionStatus.PendingOutgoing : ChatConnectionStatus.PendingIncoming,
+            };
 
     private async Task PublishConnectionAsync(ChatConnection row, CancellationToken cancellationToken)
     {

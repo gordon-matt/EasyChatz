@@ -15,11 +15,13 @@ public static class ServiceCollectionExtensions
         /// Calling this again does not add a second copy of those services. Repositories are replaced.
         /// No database registration logs a warning and the host still starts. A failed migration is logged and does not stop the host, and the Announcements room is not seeded.
         /// Turning automatic migration off skips that step. The empty-tenant Announcements room is seeded when rooms are on.
+        /// Language packs are registered with <c>AddLocalize(isLibrary: true)</c>. A host that calls <c>AddLocalize()</c> replaces the localizer and can override keys that start with <c>EasyChatz/</c>.
         /// </summary>
         /// <param name="configure">Optional changes applied after the configuration section is bound.</param>
         /// <returns>The same service collection.</returns>
         public IServiceCollection AddEasyChatzServices(Action<EasyChatzOptions>? configure = null)
         {
+            services.AddLocalize(isLibrary: true);
             var optionsBuilder = services.AddOptions<EasyChatzOptions>().BindConfiguration(EasyChatzOptions.SectionName);
             if (configure is not null)
             {
@@ -46,12 +48,10 @@ public static class ServiceCollectionExtensions
         }
 
         private void AddEasyChatzRepository<TEntity>()
-            where TEntity : class, IEntity
-        {
+            where TEntity : class, IEntity =>
             // Replace, so a host that calls AddEntityFrameworkRepository() for its own context
             // does not leave EasyChatz reading the wrong database.
             services.Replace(ServiceDescriptor.Singleton<IRepository<TEntity>>(
                 sp => new EntityFrameworkRepository<TEntity>(sp.GetRequiredService<IEasyChatzDbContextFactory>())));
-        }
     }
 }

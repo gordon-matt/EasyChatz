@@ -12,6 +12,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Ardalis.Result" />
+		<PackageReference Include="Localize.Core" />
 	</ItemGroup>
 
 </Project>

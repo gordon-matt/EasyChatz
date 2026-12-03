@@ -1,8 +1,10 @@
 global using Ardalis.Result;
 global using EasyChatz.Data;
 global using EasyChatz.Data.Entities;
+global using EasyChatz.Localization;
 global using EasyChatz.Models;
 global using Extenso.Data.Entity;
+global using Localize;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Logging;

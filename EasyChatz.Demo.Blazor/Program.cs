@@ -2,7 +2,6 @@ using EasyChatz;
 using EasyChatz.Data.Sqlite;
 using EasyChatz.Demo;
 using EasyChatz.Demo.Blazor.Components;
-using Humanizer;
 
 const string EmbedCorsPolicy = "EasyChatzEmbeds";
 
@@ -36,11 +35,13 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization(DemoCultures.Options());
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
+app.MapDemoCulture();
 app.MapDemoAuth(EmbedCorsPolicy);
 app.MapStaticAssets();
 app.MapEasyChatzApi().RequireAuthorization().RequireCors(EmbedCorsPolicy);

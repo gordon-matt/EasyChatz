@@ -39,6 +39,7 @@ a { color: #2563eb; }
     padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; margin-left: 4px;
 }
 .demo-nav button:hover { background: #f2f4f7; }
+.demo-lang { margin-left: auto; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid #d0d5dd; background: #fff; }
 
 .demo-main { max-width: 1440px; margin: 0 auto; padding: 20px 28px; }
 .demo-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }

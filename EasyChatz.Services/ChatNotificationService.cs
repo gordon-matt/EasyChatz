@@ -10,18 +10,15 @@ public sealed class ChatNotificationService(
     IChatTenant tenants) : IChatNotificationService, IChatDeliveryQueue
 {
     /// <inheritdoc />
-    public async Task CreateAsync(int chatMessageId, string fromUserId, string toUserId, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(int chatMessageId, string fromUserId, string toUserId, CancellationToken cancellationToken = default) => await notifications.InsertAsync(new MessageNotification
     {
-        await notifications.InsertAsync(new MessageNotification
-        {
-            TenantId = Tenant,
-            ChatMessageId = chatMessageId,
-            FromUserId = fromUserId,
-            ToUserId = toUserId,
-            IsRead = false,
-            CreatedAtUtc = DateTime.UtcNow,
-        }, ContextOptions.ForCancellationToken(cancellationToken));
-    }
+        TenantId = Tenant,
+        ChatMessageId = chatMessageId,
+        FromUserId = fromUserId,
+        ToUserId = toUserId,
+        IsRead = false,
+        CreatedAtUtc = DateTime.UtcNow,
+    }, ContextOptions.ForCancellationToken(cancellationToken));
 
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<ChatConversationDto>>> GetUnreadAsync(CancellationToken cancellationToken = default)
@@ -29,7 +26,7 @@ public sealed class ChatNotificationService(
         var actor = await currentUser.GetAsync(cancellationToken);
         if (actor is null)
         {
-            return Result<IReadOnlyList<ChatConversationDto>>.Unauthorized("Please sign in to continue.");
+            return Result<IReadOnlyList<ChatConversationDto>>.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn));
         }
 
         var unread = await UnreadAsync(actor.Id, cancellationToken);
@@ -55,12 +52,12 @@ public sealed class ChatNotificationService(
         var actor = await currentUser.GetAsync(cancellationToken);
         if (actor is null)
         {
-            return Result.Unauthorized("Please sign in to continue.");
+            return Result.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn));
         }
 
         if (string.IsNullOrWhiteSpace(fromUserId))
         {
-            return Result.Invalid(new ValidationError(nameof(fromUserId), "A sender is required."));
+            return Result.Invalid(new ValidationError(nameof(fromUserId), EasyChatzText.Get(EasyChatzStrings.Errors.NeedSender)));
         }
 
         var unread = await UnreadAsync(actor.Id, cancellationToken);
@@ -90,7 +87,7 @@ public sealed class ChatNotificationService(
         var actor = await currentUser.GetAsync(cancellationToken);
         if (actor is null)
         {
-            return Result<int>.Unauthorized("Please sign in to continue.");
+            return Result<int>.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn));
         }
 
         var unread = await UnreadAsync(actor.Id, cancellationToken);
@@ -103,7 +100,7 @@ public sealed class ChatNotificationService(
         var actor = await currentUser.GetAsync(cancellationToken);
         if (actor is null)
         {
-            return Result<IReadOnlyDictionary<int, int>>.Unauthorized("Please sign in to continue.");
+            return Result<IReadOnlyDictionary<int, int>>.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn));
         }
 
         var unread = await UnreadAsync(actor.Id, cancellationToken);
@@ -137,7 +134,7 @@ public sealed class ChatNotificationService(
         var actor = await currentUser.GetAsync(cancellationToken);
         if (actor is null)
         {
-            return Result.Unauthorized("Please sign in to continue.");
+            return Result.Unauthorized(EasyChatzText.Get(EasyChatzStrings.Errors.SignIn));
         }
 
         var unread = await UnreadAsync(actor.Id, cancellationToken);
@@ -181,7 +178,7 @@ public sealed class ChatNotificationService(
 
         string tenant = Tenant;
         using var connection = messages.OpenConnection();
-        List<int> found = roomId is int only
+        var found = roomId is int only
             ? await connection.Query(m => m.TenantId == tenant && ids.Contains(m.Id) && m.ToRoomId == only).Select(m => m.Id).ToListAsync(cancellationToken)
             : await connection.Query(m => m.TenantId == tenant && ids.Contains(m.Id) && m.ToRoomId != null).Select(m => m.Id).ToListAsync(cancellationToken);
         return found.ToHashSet();
@@ -226,7 +223,7 @@ public sealed class ChatNotificationService(
             return;
         }
 
-        DateTime now = DateTime.UtcNow;
+        var now = DateTime.UtcNow;
         await notifications.UpdateAsync(
             n => ids.Contains(n.Id) && n.DeliveredAtUtc == null,
             setters => setters.SetProperty(n => n.DeliveredAtUtc, now),

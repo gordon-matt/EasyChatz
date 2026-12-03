@@ -3,7 +3,6 @@ using EasyChatz.Models;
 using EasyChatz.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Components.Authorization;
 
 namespace EasyChatz.Demo;
 

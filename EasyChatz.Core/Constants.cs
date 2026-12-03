@@ -103,6 +103,7 @@ public static class Constants
 
         /// <summary>Message text and connection notes, in characters.</summary>
         public const int Message = 2000;
+
         /// <summary>
         /// Wide enough for a GUID. Kept to 128 so two of them fit a MySQL index: under utf8mb4 a
         /// varchar(450) pair exceeds the 3072 byte key limit.

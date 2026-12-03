@@ -62,13 +62,13 @@ public static class ResultExtensions
             ? validation.ErrorMessage
             : result.Status switch
             {
-                ResultStatus.NotFound => "That no longer exists. It may have been deleted.",
-                ResultStatus.Forbidden => "You don't have permission to do that.",
-                ResultStatus.Unauthorized => "Please sign in to continue.",
-                ResultStatus.Conflict => "That conflicts with something that already exists.",
-                ResultStatus.Invalid => "Some of the values supplied were not valid.",
-                ResultStatus.Unavailable => "Chat is temporarily unavailable.",
-                _ => "Something went wrong. Please try again.",
+                ResultStatus.NotFound => EasyChatzText.Get(EasyChatzStrings.Errors.Gone),
+                ResultStatus.Forbidden => EasyChatzText.Get(EasyChatzStrings.Errors.NoPermission),
+                ResultStatus.Unauthorized => EasyChatzText.Get(EasyChatzStrings.Errors.SignIn),
+                ResultStatus.Conflict => EasyChatzText.Get(EasyChatzStrings.Errors.ConflictGeneric),
+                ResultStatus.Invalid => EasyChatzText.Get(EasyChatzStrings.Errors.InvalidValues),
+                ResultStatus.Unavailable => EasyChatzText.Get(EasyChatzStrings.Errors.Unavailable),
+                _ => EasyChatzText.Get(EasyChatzStrings.Errors.TryAgain),
             };
     }
 }

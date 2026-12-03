@@ -1,6 +1,3 @@
-using EasyChatz.Services;
-using Microsoft.AspNetCore.SignalR;
-
 namespace EasyChatz;
 
 /// <summary>Fans chat changes out through <see cref="ChatHub"/>.</summary>

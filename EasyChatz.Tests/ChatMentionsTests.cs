@@ -24,10 +24,7 @@ public sealed class ChatMentionsTests
     }
 
     [Fact]
-    public void Encode_ignores_names_that_were_not_picked()
-    {
-        Assert.Equal("Hi @Blair", ChatMentions.Encode("Hi @Blair", [Alex]));
-    }
+    public void Encode_ignores_names_that_were_not_picked() => Assert.Equal("Hi @Blair", ChatMentions.Encode("Hi @Blair", [Alex]));
 
     [Fact]
     public void Parse_splits_text_and_mentions()
@@ -42,10 +39,7 @@ public sealed class ChatMentionsTests
     }
 
     [Fact]
-    public void ToPlainText_shows_the_name_with_an_at_sign()
-    {
-        Assert.Equal("Hi @Alex Morgan!", ChatMentions.ToPlainText("Hi @[Alex Morgan](alex)!"));
-    }
+    public void ToPlainText_shows_the_name_with_an_at_sign() => Assert.Equal("Hi @Alex Morgan!", ChatMentions.ToPlainText("Hi @[Alex Morgan](alex)!"));
 
     [Fact]
     public void Mentions_finds_a_user_id()

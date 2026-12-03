@@ -1,5 +1,3 @@
-global using EasyChatz;
-global using EasyChatz.Data;
 global using EasyChatz.Data.Entities;
 global using Extenso.Data.Entity;
 global using Microsoft.EntityFrameworkCore;

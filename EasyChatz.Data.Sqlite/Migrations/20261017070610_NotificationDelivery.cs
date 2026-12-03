@@ -1,42 +1,40 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace EasyChatz.Data.Sqlite.Migrations
+namespace EasyChatz.Data.Sqlite.Migrations;
+
+/// <inheritdoc />
+public partial class NotificationDelivery : Migration
 {
     /// <inheritdoc />
-    public partial class NotificationDelivery : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<DateTime>(
-                name: "DeliveredAtUtc",
-                schema: "chatz",
-                table: "Notifications",
-                type: "TEXT",
-                nullable: true);
+        migrationBuilder.AddColumn<DateTime>(
+            name: "DeliveredAtUtc",
+            schema: "chatz",
+            table: "Notifications",
+            type: "TEXT",
+            nullable: true);
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Notifications_IsRead_DeliveredAtUtc",
-                schema: "chatz",
-                table: "Notifications",
-                columns: new[] { "IsRead", "DeliveredAtUtc" });
-        }
+        migrationBuilder.CreateIndex(
+            name: "IX_Notifications_IsRead_DeliveredAtUtc",
+            schema: "chatz",
+            table: "Notifications",
+            columns: new[] { "IsRead", "DeliveredAtUtc" });
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropIndex(
-                name: "IX_Notifications_IsRead_DeliveredAtUtc",
-                schema: "chatz",
-                table: "Notifications");
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropIndex(
+            name: "IX_Notifications_IsRead_DeliveredAtUtc",
+            schema: "chatz",
+            table: "Notifications");
 
-            migrationBuilder.DropColumn(
-                name: "DeliveredAtUtc",
-                schema: "chatz",
-                table: "Notifications");
-        }
+        migrationBuilder.DropColumn(
+            name: "DeliveredAtUtc",
+            schema: "chatz",
+            table: "Notifications");
     }
 }
